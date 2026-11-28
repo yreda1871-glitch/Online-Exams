@@ -301,7 +301,7 @@ table{min-width:640px}th,td{padding:13px 14px;font-size:13px}th{background:#f2f7
       </div>
       <div id="jsonBox" class="hidden">
        <div class="field"><label>كود الامتحان JSON</label><textarea id="examJson" rows="9" dir="ltr" style="text-align:left;font-family:monospace" placeholder='{"title":"الامتحان الأول","questions":[{"question_text":"...","question_type":"multiple_choice","options":["أ","ب","ج","د"],"correct_option":1,"marks":1}]}'></textarea></div>
-       <div class="field"><label>المادة</label><select id="examJsonSubject"><option value="">— بدون مادة —</option><option>علوم القرآن</option><option>النحو والصرف</option><option>الأدب الجاهلي</option><option>النقد الأدبي</option><option>القضايا المجتمعية</option><option>الفن المصري القديم</option><option>الفنون القبطية والإسلامية</option><option>مدخل إلى الدراسات الأدبية</option><option>فن الرسم</option></select></div>
+       <div class="field"><label>المادة</label><select id="examJsonSubject"><option value="">— بدون مادة —</option><option>علوم القرآن</option><option>النحو والصرف</option><option>الأدب الجاهلي</option><option>النقد الأدبي</option><option>الأدب الشعبي</option><option>القضايا المجتمعية</option><option>الفن المصري القديم</option><option>الفنون القبطية والإسلامية</option><option>مدخل إلى الدراسات الأدبية</option><option>فن الرسم</option></select></div>
        <button class="btn gold" onclick="importExamJson()">استيراد الامتحان الآن</button>
       </div>
      </div>
@@ -323,7 +323,7 @@ table{min-width:640px}th,td{padding:13px 14px;font-size:13px}th{background:#f2f7
        <div class="field"><label>اسم الامتحان *</label><input id="examTitle" placeholder="مثال: امتحان علوم القرآن الأول"></div>
        <div class="field"><label>مدة الامتحان بالدقائق</label><input id="examDuration" type="number" min="1" placeholder="مثال: 30"></div>
        <div class="field"><label>الدرجة النهائية *</label><input id="examMarks" type="number" min="1" value="100"><span class="hint">يمكنك ضبطها تلقائيًا من مجموع درجات الأسئلة لاحقًا.</span></div>
-       <div class="field"><label>المادة</label><select id="examSubject"><option value="">— بدون مادة —</option><option>علوم القرآن</option><option>النحو والصرف</option><option>الأدب الجاهلي</option><option>النقد الأدبي</option><option>القضايا المجتمعية</option><option>الفن المصري القديم</option><option>الفنون القبطية والإسلامية</option><option>مدخل إلى الدراسات الأدبية</option><option>فن الرسم</option></select></div>
+       <div class="field"><label>المادة</label><select id="examSubject"><option value="">— بدون مادة —</option><option>علوم القرآن</option><option>النحو والصرف</option><option>الأدب الجاهلي</option><option>النقد الأدبي</option><option>الأدب الشعبي</option><option>القضايا المجتمعية</option><option>الفن المصري القديم</option><option>الفنون القبطية والإسلامية</option><option>مدخل إلى الدراسات الأدبية</option><option>فن الرسم</option></select></div>
       </div>
       <div class="field"><label>وصف / تعليمات الامتحان</label><textarea id="examDesc" rows="2" placeholder="تعليمات أو وصف مختصر (اختياري)"></textarea></div>
       <button id="saveExamBtn" class="btn" onclick="saveExamMeta()">حفظ وإنشاء الامتحان</button>
@@ -410,7 +410,7 @@ table{min-width:640px}th,td{padding:13px 14px;font-size:13px}th{background:#f2f7
     <div class="panel">
      <h3>رفع كتاب جديد (PDF + غلاف)</h3>
      <div class="field"><label>الفرقة المستهدفة</label><select id="bookYear"><option value="current">الفرقة المحددة حاليًا</option><option value="الكل">كل الفرق (مشترك)</option></select></div>
-     <div class="field"><label>المادة</label><select id="bookSubject"><option value="">— بدون مادة —</option><option>علوم القرآن</option><option>النحو والصرف</option><option>الأدب الجاهلي</option><option>النقد الأدبي</option><option>القضايا المجتمعية</option><option>الفن المصري القديم</option><option>الفنون القبطية والإسلامية</option><option>مدخل إلى الدراسات الأدبية</option><option>فن الرسم</option></select></div>
+     <div class="field"><label>المادة</label><select id="bookSubject"><option value="">— بدون مادة —</option><option>علوم القرآن</option><option>النحو والصرف</option><option>الأدب الجاهلي</option><option>النقد الأدبي</option><option>الأدب الشعبي</option><option>القضايا المجتمعية</option><option>الفن المصري القديم</option><option>الفنون القبطية والإسلامية</option><option>مدخل إلى الدراسات الأدبية</option><option>فن الرسم</option></select></div>
      <div class="field"><label>اسم الكتاب / المذكرة</label><input id="bookTitle" placeholder="مثال: مذكرة النحو والصرف - الفرقة الأولى"></div>
      <div class="grid2">
       <div class="field"><label>صورة غلاف الكتاب (اختياري — يُنشأ غلاف تلقائي)</label><input id="bookCover" type="file" accept="image/jpeg,image/png,image/webp"></div>
@@ -433,7 +433,7 @@ table{min-width:640px}th,td{padding:13px 14px;font-size:13px}th{background:#f2f7
       <div class="field"><label>نوع الدرس</label><select id="teachingType" onchange="teachingToggleType()"><option value="interactive">درس تفاعلي (JSON)</option><option value="video">درس فيديو</option></select></div>
       <div class="field"><label>عنوان الدرس</label><input id="teachingTitle" placeholder="مثال: علامات الإعراب الأصلية"></div>
       <div class="field"><label>الفرقة المستهدفة</label><select id="teachingYear"><option>الأولى</option><option>الثانية</option><option>الثالثة</option><option>الرابعة</option></select></div>
-      <div class="field"><label>المادة</label><select id="teachingSubject"><option value="">— بدون مادة —</option><option>علوم القرآن</option><option>النحو والصرف</option><option>الأدب الجاهلي</option><option>النقد الأدبي</option><option>القضايا المجتمعية</option><option>الفن المصري القديم</option><option>الفنون القبطية والإسلامية</option><option>مدخل إلى الدراسات الأدبية</option><option>فن الرسم</option></select></div>
+      <div class="field"><label>المادة</label><select id="teachingSubject"><option value="">— بدون مادة —</option><option>علوم القرآن</option><option>النحو والصرف</option><option>الأدب الجاهلي</option><option>النقد الأدبي</option><option>الأدب الشعبي</option><option>القضايا المجتمعية</option><option>الفن المصري القديم</option><option>الفنون القبطية والإسلامية</option><option>مدخل إلى الدراسات الأدبية</option><option>فن الرسم</option></select></div>
      </div>
      <div id="teachingVideoFields" class="field hidden"><label>الفيديو</label>
       <div style="padding:12px;border:1px dashed var(--line);border-radius:12px;margin-bottom:10px"><b>① رفع فيديو من الهاتف أو الجهاز</b>

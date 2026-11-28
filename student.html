@@ -984,6 +984,8 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
 .msg-empty{text-align:center;color:#7a869a;padding:30px}
 .notif-card{display:flex;align-items:center;gap:14px;background:var(--light-blue);border:1px solid var(--border-line);border-radius:18px;padding:14px 18px;margin-bottom:16px;line-height:1.6}
 .notif-card .btn{margin-right:auto;flex-shrink:0}
+.notif-card .notif-close{background:none;border:0;color:inherit;opacity:.55;font-size:15px;line-height:1;cursor:pointer;padding:6px 8px;border-radius:10px;flex-shrink:0}
+.notif-card .notif-close:hover{opacity:.9;background:rgba(0,0,0,.06)}
 
 /* ===== Study buddy: الأفاتار العائم فوق كل الصفحات ===== */
 .buddy{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:0;right:0;margin-inline:auto;width:min(640px,calc(100% - 20px));z-index:300;display:flex;align-items:flex-end;gap:8px;pointer-events:none}
@@ -1422,6 +1424,7 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
       <span style="font-size:28px">🔔</span>
       <div><b>فعّل إشعارات المنصة</b><br><span class="muted">هنبلغك على المتصفح فور نزول امتحان أو شرح أو كتاب جديد.</span></div>
       <button class="btn small" onclick="enableNotifications()">تفعيل</button>
+      <button class="notif-close" type="button" aria-label="إخفاء" onclick="dismissNotifCard()">✕</button>
     </div>
     <div class="welcome">
      <div class="welcome-text">
@@ -2868,13 +2871,16 @@ async function dailyNotifyIfDue(force){
  try{localStorage.setItem(dailyKey(),JSON.stringify({last:today}))}catch(e){}
 }
 let dailyTimer=null;
-function initDaily(){subscribePush();dailyEnsureToday();updateMsgBadge();renderInbox(false);dailyNotifyIfDue();if(location.hash==='#messages')openMessages();clearInterval(dailyTimer);dailyTimer=setInterval(dailyNotifyIfDue,600000)}
+function initDaily(){subscribePush();dailyEnsureToday();updateMsgBadge();renderInbox(false);renderNotifCard();dailyNotifyIfDue();if(location.hash==='#messages')openMessages();clearInterval(dailyTimer);dailyTimer=setInterval(dailyNotifyIfDue,600000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dailyNotifyIfDue()});
 let examsChannel=null,checkingExams=false;
 const knownKey=()=>'exam_known_ids_'+(profile?.student_code||'');
+function notifCardDismissed(){try{return localStorage.getItem('notif_card_dismissed')==='1'}catch(e){return false}}
+function dismissNotifCard(){try{localStorage.setItem('notif_card_dismissed','1')}catch(e){}const c=document.getElementById('notifCard');if(c)c.classList.add('hidden')}
 function renderNotifCard(){
  const c=document.getElementById('notifCard');if(!c)return;
- c.classList.toggle('hidden',!('Notification' in window)||Notification.permission!=='default');
+ const show=('Notification' in window)&&Notification.permission==='default'&&!notifCardDismissed();
+ c.classList.toggle('hidden',!show);
 }
 /* إشعارات الهاتف الحقيقية (Web Push) — تصل حتى والمتصفح مقفول */
 const VAPID_PUBLIC_KEY='BGJWIpHD82ITcN7sZrGEBV9mmb4EonKIltt1B6j9Na-SEA_SeaXzgzALRq3L1_iq29LDybWONJQRm0bndervyHw';

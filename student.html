@@ -1362,9 +1362,11 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
  <div style="font-size:56px">🎓</div>
  <div style="font:800 30px 'Cairo',Tahoma,Arial,sans-serif">منصة الامتحانات الجامعية</div>
  <div style="font:500 15px 'Cairo',Tahoma,Arial,sans-serif;opacity:.85">أهلاً بك... جارٍ التحميل</div>
+ <div id="splashSpin" style="width:34px;height:34px;margin-top:4px;border-radius:50%;border:3px solid rgba(255,255,255,.22);border-top-color:#fff;animation:splashSpin .9s linear infinite"></div>
 </div>
+<style>@keyframes splashSpin{to{transform:rotate(360deg)}}</style>
 <script>
-setTimeout(function(){var s=document.getElementById('splashScreen');if(!s)return;s.style.opacity='0';setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},550)},3000);
+(function(){var el=document.getElementById('splashScreen'),t0=Date.now();function done(){if(!el||el.dataset.gone)return;el.dataset.gone='1';var w=Math.max(0,700-(Date.now()-t0));setTimeout(function(){if(!el)return;el.style.opacity='0';setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},550)},w)}window.__bootReady=done;setTimeout(done,15000)})();
 </script>
 
 <header class="top">
@@ -1863,6 +1865,7 @@ async function openStudent(p){
  document.getElementById('authView').classList.add('hidden');
  document.getElementById('studentView').classList.remove('hidden');
  document.getElementById('topUser').classList.remove('hidden');
+ if(window.__bootReady)window.__bootReady();
  try{buddyGender=localStorage.getItem('buddy_gender_'+p.student_code)||null}catch(e){buddyGender=null}
  {
   /* النوع (طالب/طالبة) محفوظ في حساب الطالب بقاعدة البيانات، فيظهر على أي جهاز */
@@ -3429,7 +3432,7 @@ setInterval(checkNewExams,30000);
 function visitDeviceId(){try{let v=localStorage.getItem('visit_device_id');if(!v){v=(self.crypto&&crypto.randomUUID?crypto.randomUUID():('v'+Date.now().toString(36)+Math.random().toString(36).slice(2,10))).replace(/[^A-Za-z0-9-]/g,'');localStorage.setItem('visit_device_id',v)}return v}catch(e){return ''}}
 async function logVisit(){try{const id=visitDeviceId();if(!id)return;await ensureDb();await db.rpc('log_visit',{p_device_id:id})}catch(e){}}
 logVisit();
-restoreStudent();
+restoreStudent().catch(function(){}).then(function(){if(window.__bootReady)window.__bootReady()});
 </script>
 </body>
 </html>

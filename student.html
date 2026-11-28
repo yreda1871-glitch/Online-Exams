@@ -3038,6 +3038,7 @@ function buddySay(o){
  void el.offsetWidth;el.classList.add('in');
  typeBuddy(text);
  if(o.voiceId)queueBuddyVoice(o.voiceId);
+ if(o.autoHide){clearTimeout(window.__buddyAutoT);window.__buddyAutoT=setTimeout(()=>closeBuddy(),o.autoHide);}
 }
 function typeBuddy(text){
  const box=document.getElementById('buddyText');clearInterval(buddyTyper);
@@ -3068,11 +3069,17 @@ function showWaGate(){
  ok.disabled=true;
  join.onclick=()=>{
   window.open(WA_GROUP_URL,'_blank','noopener');
-  let n=6;ok.disabled=true;
-  clearInterval(window.__waT);
-  window.__waT=setInterval(()=>{n--;if(n>0){hint.textContent='بعد '+n+' ثواني يفتح زر الدخول. تأكد إنك ضغطت انضمام داخل الواتساب.';}else{clearInterval(window.__waT);ok.disabled=false;hint.textContent='لو لسه ما انضمتش، اضغط زر الانضمام مرة تانية.';}},1000);
-  hint.textContent='بعد 6 ثواني يفتح زر الدخول. تأكد إنك ضغطت انضمام داخل الواتساب.';
+  ok.disabled=true;
+  window.__waJoined=true;
+  hint.textContent='بعد ما تنضم في الواتساب وترجع للمنصة، زر الدخول هيفتح.';
  };
+ if(!window.__waReturnHooked){
+  window.__waReturnHooked=true;
+  const waBack=()=>{if(!window.__waJoined)return;const b=document.getElementById('waOkBtn');if(!b||!b.disabled)return;b.disabled=false;const h=document.getElementById('waGateHint');if(h)h.textContent='تمام، تقدر تدخل المنصة دلوقتي.';};
+  window.addEventListener('focus',waBack);
+  window.addEventListener('pageshow',waBack);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')waBack()});
+ }
  ok.onclick=()=>{if(ok.disabled)return;try{localStorage.setItem(waKey(),String(Date.now()))}catch(e){}g.classList.add('hidden');document.body.style.overflow='';showBuddy();};
  document.body.style.overflow='hidden';
  g.classList.remove('hidden');
@@ -3096,7 +3103,7 @@ function showBuddy(){
   else if(!(examCache||[]).length){text=`نورت يا ${name}!${tail} مفيش امتحانات حالياً، استغل الوقت و${G('ذاكر','ذاكري')} 📚`;}
   else{text=`عاش يا ${name}! خلّصت كل الامتحانات المتاحة. أنا ${G('فخور','فخورة')} بيك!`;title='🎉 شغل عالي';mood='cheer';}
   try{if(!localStorage.getItem('newbook_'+NEW_BOOK_ID+'_'+(profile?.student_code||''))){text+=` وفيه كتاب جديد في المكتبة: "${NEW_BOOK_NAME}" 📖`;acts.push({label:'📚 وريني الكتاب',cls:'gold',fn:()=>{window.__pointBook=true;goPage('library')}});setTimeout(()=>{try{if(!window.__pointBook&&!localStorage.getItem('newbook_'+NEW_BOOK_ID+'_'+(profile?.student_code||''))){window.__pointBook=true;goPage('library')}}catch(e){}},5500);}}catch(e){}
-  buddySay({text,title,mood,tone:'info',actions:acts,duration:28000,welcomeVideo:true,voiceId:'welcome_v1'});
+  buddySay({text,title,mood,tone:'info',actions:acts,duration:3000,autoHide:3000,welcomeVideo:true,voiceId:'welcome_v1'});
  });
 }
 

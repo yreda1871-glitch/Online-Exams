@@ -146,7 +146,7 @@
       ['#homePage','8-home-v2','rgba(255,255,255,.12)'],
       ['#examsPage','2-exams','rgba(255,255,255,.12)'],
       ['#libraryPage','9-library-v2','rgba(255,255,255,.12)'],
-      ['#lessonsPage','10-lessons-v2','rgba(255,255,255,.12)'],
+      ['#lessonsPage','13-lessons-v3','rgba(255,255,255,.12)'],
       ['#leadersPage','11-leaders-v2','rgba(255,255,255,.12)'],
       ['#profilePage','12-profile-v2','rgba(255,255,255,.12)'],
       ['#messagesPage','7-messages','rgba(255,255,255,.12)']

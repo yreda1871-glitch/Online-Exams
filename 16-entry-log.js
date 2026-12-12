@@ -120,3 +120,18 @@
     run: function () { return afterLogin(); }
   };
 })();
+
+
+/* subject cover badge: keep the "جديد" badge off the cover artwork lettering */
+(function(){
+  try{
+    var css='.subject-card .sc-cover{overflow:visible}'
+      +'.subject-card .sc-cover img{border-radius:12px;display:block}'
+      +'.subject-card .sc-cover .sc-badge{top:-9px;left:-9px;z-index:3}'
+      +'@media(max-width:600px){.subject-card .sc-cover img{border-radius:10px}}';
+    var st=document.createElement('style');
+    st.id='sc-badge-fix';
+    st.textContent=css;
+    (document.head||document.documentElement).appendChild(st);
+  }catch(e){}
+})();

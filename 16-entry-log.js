@@ -203,12 +203,22 @@
    ============================================================ */
 (function(){
   'use strict';
-  var BEAT=420, SWING=620, built=false, wasVisible=false, timer=null;
+
+  var BEAT=420, SWING=620, built=false, wasVisible=false, timer=null, lastH=0;
 
   function libVisible(){
     var page=document.getElementById('libraryPage');
     if(!page || page.offsetParent===null) return false;
     return getComputedStyle(page).display!=='none';
+  }
+
+  function needH(){
+    var page=document.getElementById('libraryPage');
+    var top=0;
+    if(page){ var r=page.getBoundingClientRect(); top=r.top; }
+    var h=Math.max(window.innerHeight-top, lastH, 320);
+    if(h>4000) h=4000;
+    return Math.round(h);
   }
 
   function build(){
@@ -239,11 +249,18 @@
     door.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openNow(); } });
   }
 
+  function finish(){
+    var door=document.getElementById('libDoor');
+    if(door) door.classList.add('gone');
+    var page=document.getElementById('libraryPage');
+    if(page) page.style.minHeight='';
+  }
+
   function openNow(){
     var door=document.getElementById('libDoor');
     if(!door || door.classList.contains('open')) return;
     door.classList.add('open');
-    setTimeout(function(){ door.classList.add('gone'); }, SWING+140);
+    setTimeout(finish, SWING+140);
   }
 
   function resetDoor(){
@@ -251,6 +268,9 @@
     if(!door) return;
     var leaf=door.querySelector('.leaf');
     door.classList.remove('open','gone');
+    door.style.minHeight='';
+    var page=document.getElementById('libraryPage');
+    if(page) page.style.minHeight='';
     if(leaf){ leaf.style.transition='none'; leaf.style.transform=''; leaf.style.opacity=''; void leaf.offsetWidth; leaf.style.transition=''; }
   }
 
@@ -259,13 +279,26 @@
     var door=document.getElementById('libDoor');
     if(!door) return;
     resetDoor();
+    var h=needH();
+    var page=document.getElementById('libraryPage');
+    door.style.minHeight=h+'px';
+    if(page) page.style.minHeight=h+'px';
     if(timer) clearTimeout(timer);
     timer=setTimeout(openNow, BEAT);
   }
 
   function tick(){
     var v=libVisible();
-    if(v && !wasVisible) enter();
+    if(v){
+      var page=document.getElementById('libraryPage');
+      var door=document.getElementById('libDoor');
+      var steady=(!door || door.classList.contains('gone'));
+      if(steady && page && !page.style.minHeight){
+        var hh=page.getBoundingClientRect().height;
+        if(hh>200 && hh<4000) lastH=Math.round(hh);
+      }
+      if(!wasVisible) enter();
+    }
     wasVisible=v;
   }
 
@@ -285,6 +318,7 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tick);
   else tick();
   setInterval(tick, 600);
+
 })();
 
 /* لمعة الكروت عند اللمس */

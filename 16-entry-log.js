@@ -355,3 +355,30 @@
   if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',fixLogo); }
   setTimeout(fixLogo,300); setTimeout(fixLogo,1200); setTimeout(fixLogo,3000);
 })();
+
+/* جلسة الجهاز: لو مفيش توكن محفوظ (زي مسار إنشاء الحساب)، ننشئه تلقائيًا */
+(function(){
+  'use strict';
+  var KEY='exam_student_session_v1', busy=false, tries=0;
+  function has(){ try{ var s=JSON.parse(localStorage.getItem(KEY)||'null'); return !!(s&&s.token); }catch(e){ return false; } }
+  function code(){
+    try{ if(window.profile&&window.profile.student_code) return window.profile.student_code; }catch(e){}
+    try{ if(typeof profile!=='undefined'&&profile&&profile.student_code) return profile.student_code; }catch(e){}
+    return null;
+  }
+  function ensure(){
+    if(has()||busy) return;
+    var c=code();
+    if(!c) return;
+    if(typeof db==='undefined'||!db||!db.rpc) return;
+    busy=true;
+    db.rpc('create_student_session',{p_student_code:c}).then(function(r){
+      busy=false;
+      var d=r&&r.data;
+      if(d&&d.status==='ok'&&d.token){
+        try{ localStorage.setItem(KEY, JSON.stringify({token:d.token, expires_at:d.expires_at})); }catch(e){}
+      }
+    }).catch(function(){ busy=false; });
+  }
+  var n=0, t=setInterval(function(){ ensure(); if(++n>60) clearInterval(t); }, 2000);
+})();

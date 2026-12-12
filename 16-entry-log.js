@@ -163,3 +163,24 @@
     (document.head||document.documentElement).appendChild(st);
   }catch(e){}
 })();
+
+/* assistant avatar: never paint the broken-image icon before the face is set */
+(function(){
+  try{
+    function fixFaces(){
+      var list=document.querySelectorAll('img.helper-face');
+      for(var i=0;i<list.length;i++){
+        var im=list[i];
+        if(!im.getAttribute('src')){
+          try{ if(typeof window.syncHelperFace==='function') window.syncHelperFace(); }catch(e){}
+          try{ if(!im.getAttribute('src') && typeof syncHelperFace==='function') syncHelperFace(); }catch(e){}
+          if(!im.getAttribute('src')) im.style.visibility='hidden';
+        }
+        if(im.getAttribute('src')) im.style.visibility='';
+      }
+    }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fixFaces);
+    else fixFaces();
+    var n=0, t=setInterval(function(){ fixFaces(); if(++n>80) clearInterval(t); }, 250);
+  }catch(e){}
+})();

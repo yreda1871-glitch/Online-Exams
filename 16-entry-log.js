@@ -199,14 +199,17 @@
 })();
 
 /* ============================================================
-   المكتبة: باب مقفول يفتح بالسحب أو بالضغط
+   المكتبة: باب مقفول بيفتح لوحده أول ما الطالب يدخل القسم
    ============================================================ */
 (function(){
   'use strict';
-  var KEY='lib_door_opened_v1';
-  function seen(){ try{ return sessionStorage.getItem(KEY)==='1'; }catch(e){ return false; } }
-  function mark(){ try{ sessionStorage.setItem(KEY,'1'); }catch(e){} }
-  var built=false;
+  var BEAT=420, SWING=620, built=false, wasVisible=false, timer=null;
+
+  function libVisible(){
+    var page=document.getElementById('libraryPage');
+    if(!page || page.offsetParent===null) return false;
+    return getComputedStyle(page).display!=='none';
+  }
 
   function build(){
     if(built) return;
@@ -227,61 +230,61 @@
       '#libDoor.open .leaf{transform:rotateY(-98deg);opacity:0}',
       '#libDoor.open .hint{opacity:0}',
       '#libDoor.gone{display:none}',
-      '@media (max-width:640px){#libDoor .hint{font-size:13px;padding:9px 14px}}'
     ].join('');
     document.head.appendChild(st);
-
     var door=document.createElement('div'); door.id='libDoor'; door.tabIndex=0;
-    door.innerHTML='<div class="leaf"><i class="knob"></i></div><div class="hint">اسحب لفتح المكتبة<span>أو اضغط في أي مكان</span></div>';
+    door.innerHTML='<div class="leaf"><i class="knob"></i></div><div class="hint">المكتبة بتفتح<span>لحظة واحدة…</span></div>';
     page.appendChild(door);
-    var leaf=door.querySelector('.leaf');
-    var opened=false;
+    door.addEventListener('pointerdown', function(){ openNow(); });
+    door.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openNow(); } });
+  }
 
-    function open(){
-      if(opened) return;
-      opened=true; mark();
-      door.classList.add('open');
-      setTimeout(function(){ door.classList.add('gone'); }, 720);
-    }
-    door.addEventListener('pointerdown', function(e){
-      door.style.cursor='grabbing';
-      var x0=e.clientX;
-      function move(ev){
-        var dx=Math.max(0, ev.clientX-x0);
-        var deg=Math.min(26, dx/6);
-        leaf.style.transition='none';
-        leaf.style.transform='rotateY(-'+deg+'deg)';
-      }
-      function up(){
-        door.removeEventListener('pointermove',move);
-        door.removeEventListener('pointerup',up);
-        door.removeEventListener('pointercancel',up);
-        door.style.cursor='';
-        leaf.style.transition='';
-        leaf.style.transform='';
-        open();
-      }
-      door.addEventListener('pointermove',move);
-      door.addEventListener('pointerup',up);
-      door.addEventListener('pointercancel',up);
-    });
-    door.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } });
+  function openNow(){
+    var door=document.getElementById('libDoor');
+    if(!door || door.classList.contains('open')) return;
+    door.classList.add('open');
+    setTimeout(function(){ door.classList.add('gone'); }, SWING+140);
+  }
+
+  function resetDoor(){
+    var door=document.getElementById('libDoor');
+    if(!door) return;
+    var leaf=door.querySelector('.leaf');
+    door.classList.remove('open','gone');
+    if(leaf){ leaf.style.transition='none'; leaf.style.transform=''; leaf.style.opacity=''; void leaf.offsetWidth; leaf.style.transition=''; }
+  }
+
+  function enter(){
+    build();
+    var door=document.getElementById('libDoor');
+    if(!door) return;
+    resetDoor();
+    if(timer) clearTimeout(timer);
+    timer=setTimeout(openNow, BEAT);
   }
 
   function tick(){
-    var page=document.getElementById('libraryPage');
-    if(!page) return;
-    if(seen()){
-      var d=document.getElementById('libDoor');
-      if(d) d.classList.add('gone');
-      return;
-    }
-    var shown = page.offsetParent!==null && getComputedStyle(page).display!=='none';
-    if(shown) build();
+    var v=libVisible();
+    if(v && !wasVisible) enter();
+    wasVisible=v;
   }
+
+  try{
+    if(typeof window.showPage==='function' && !window.__libDoorHooked){
+      var orig=window.showPage;
+      window.__libDoorHooked=1;
+      window.showPage=function(id){
+        var was=libVisible();
+        var r=orig.apply(this, arguments);
+        try{ if(id==='library' && !was){ wasVisible=true; enter(); } }catch(e){}
+        return r;
+      };
+    }
+  }catch(e){}
+
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tick);
   else tick();
-  var n=0, t=setInterval(function(){ tick(); if(++n>150) clearInterval(t); }, 400);
+  setInterval(tick, 600);
 })();
 
 /* لمعة الكروت عند اللمس */

@@ -162,7 +162,13 @@
     css+='#homePage>p.muted,#examsPage>p.muted,#libraryPage>p.muted,#lessonsPage>p.muted,#leadersPage>p.muted,#profilePage>p.muted,#messagesPage>p.muted,#homePage>h2,#libraryPage>h2,#lessonsPage>h2{background:#fff;border-radius:14px;padding:10px 15px;box-shadow:0 4px 14px rgba(15,23,42,.06)}';
     css+='.lesson-empty{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 14px rgba(15,23,42,.06)}';
     css+='.site-footer{background:#fff;border-radius:14px;padding:10px 15px;box-shadow:0 4px 14px rgba(15,23,42,.06)}';
-    css+='.book-card,.lesson-card,.examcard,.leader-card,.pc-card{box-shadow:0 8px 22px rgba(15,23,42,.10)}';
+    css+='.subject-card,.contest-card,.assistant-card,.pc-card,.leader-card,.lesson-card,.examcard,.book-card{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;border:1px solid rgba(15,23,42,.07);background-clip:padding-box;box-shadow:0 6px 18px rgba(15,23,42,.10),0 1px 2px rgba(15,23,42,.06);transition:box-shadow .22s ease,transform .22s ease}';
+    css+='.subject-card,.contest-card,.assistant-card,.pc-card,.leader-card,.lesson-card,.examcard,.book-card:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;pointer-events:none;z-index:-1;background:linear-gradient(150deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.16) 30%,rgba(255,255,255,0) 52%)}';
+    css+='.subject-card,.contest-card,.assistant-card,.pc-card,.leader-card,.lesson-card,.examcard,.book-card:after{content:"";position:absolute;top:-60%;left:-140%;width:52%;height:220%;border-radius:inherit;pointer-events:none;z-index:2;opacity:0;transform:rotate(14deg);background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 100%)}';
+    css+='.subject-card,.contest-card,.assistant-card,.pc-card,.leader-card,.lesson-card,.examcard,.book-card:hover{box-shadow:0 10px 24px rgba(15,23,42,.14),0 1px 2px rgba(15,23,42,.06)}';
+    css+='.subject-card,.contest-card,.assistant-card,.pc-card,.leader-card,.lesson-card,.examcard,.book-card:hover:after,.subject-card,.contest-card,.assistant-card,.pc-card,.leader-card,.lesson-card,.examcard,.book-card.tap-shine:after{animation:cardShine .62s ease forwards}';
+    css+='@keyframes cardShine{0%{left:-140%;opacity:1}100%{left:150%;opacity:1}}';
+    css+='@media(max-width:600px){.subject-card,.contest-card,.assistant-card,.pc-card,.leader-card,.lesson-card,.examcard,.book-card{border-radius:14px}}';
     css+='@media(max-width:600px){'+pages+'{padding:18px 14px 20px;border-radius:18px}.section-bar{padding:9px 12px}}';
     var st=document.createElement('style');
     st.id='page-bg-style';
@@ -212,7 +218,7 @@
     st.textContent=[
       '#libraryPage{position:relative}',
       '#libDoor{position:absolute;top:0;right:0;bottom:0;left:0;z-index:80;perspective:1500px;overflow:hidden;border-radius:18px;touch-action:none;cursor:grab;outline:none}',
-      '#libDoor .leaf{position:absolute;top:0;right:0;bottom:0;left:0;transform-origin:left center;transition:transform .62s cubic-bezier(.22,.8,.2,1),opacity .25s ease .35s;background:linear-gradient(100deg,#7a5233 0%,#966a44 35%,#6d4728 70%,#553318 100%);box-shadow:inset 0 0 0 12px #4a3018,inset 0 0 70px rgba(0,0,0,.55),0 18px 40px rgba(0,0,0,.28)}',
+      '#libDoor .leaf{position:absolute;top:0;right:0;bottom:0;left:0;transform-origin:left center;transition:transform .62s cubic-bezier(.22,.8,.2,1),opacity .25s ease .35s;background:repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 1px,rgba(255,255,255,.05) 1px 3px,rgba(0,0,0,.04) 3px 46px),linear-gradient(100deg,#7a5233 0%,#966a44 35%,#6d4728 70%,#553318 100%);box-shadow:inset 0 0 0 12px #4a3018,inset 0 0 70px rgba(0,0,0,.55),0 18px 40px rgba(0,0,0,.28)}',
       '#libDoor .leaf:before,#libDoor .leaf:after{content:"";position:absolute;left:8%;right:8%;border:6px solid rgba(74,48,24,.85);border-radius:10px;box-shadow:inset 0 0 24px rgba(0,0,0,.35)}',
       '#libDoor .leaf:before{top:8%;height:38%}',
       '#libDoor .leaf:after{bottom:8%;height:38%}',
@@ -277,4 +283,23 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tick);
   else tick();
   var n=0, t=setInterval(function(){ tick(); if(++n>150) clearInterval(t); }, 400);
+})();
+
+/* لمعة الكروت عند اللمس */
+(function(){
+  'use strict';
+  var SEL='.subject-card,.contest-card,.assistant-card,.pc-card,.leader-card,.lesson-card,.examcard,.book-card';
+  document.addEventListener('pointerdown', function(e){
+    var el = e.target;
+    while(el && el !== document.body){
+      if(el.matches && el.matches(SEL)){
+        el.classList.remove('tap-shine');
+        void el.offsetWidth;
+        el.classList.add('tap-shine');
+        (function(node){ setTimeout(function(){ node.classList.remove('tap-shine'); }, 700); })(el);
+        return;
+      }
+      el = el.parentElement;
+    }
+  }, true);
 })();

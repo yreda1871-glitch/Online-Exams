@@ -137,20 +137,26 @@
 })();
 
 
-/* soft themed backdrop behind each main page's content */
+/* photo backdrops behind each main page's content */
 (function(){
   try{
     if(document.getElementById('page-bg-style')) return;
     var pages='#homePage,#examsPage,#profilePage,#leadersPage,#libraryPage,#lessonsPage,#messagesPage';
-    var css=pages+'{border-radius:22px;padding:16px 14px 22px;background-repeat:no-repeat;background-size:22px 22px,100% 100%;box-shadow:inset 0 0 0 1px rgba(15,23,42,.05)}'
-      +'#homePage{background-image:radial-gradient(circle at 1px 1px,rgba(37,99,235,.10) 1px,transparent 0),linear-gradient(180deg,#E9F1FF 0%,#F7FAFF 55%,#FFFFFF 100%)}'
-      +'#examsPage{background-image:radial-gradient(circle at 1px 1px,rgba(5,150,105,.10) 1px,transparent 0),linear-gradient(180deg,#E6F6EE 0%,#F5FBF8 55%,#FFFFFF 100%)}'
-      +'#libraryPage{background-image:radial-gradient(circle at 1px 1px,rgba(217,119,6,.10) 1px,transparent 0),linear-gradient(180deg,#FFF3DE 0%,#FFFBF2 55%,#FFFFFF 100%)}'
-      +'#lessonsPage{background-image:radial-gradient(circle at 1px 1px,rgba(124,58,237,.10) 1px,transparent 0),linear-gradient(180deg,#F0E9FF 0%,#FAF7FF 55%,#FFFFFF 100%)}'
-      +'#leadersPage{background-image:radial-gradient(circle at 1px 1px,rgba(180,120,0,.10) 1px,transparent 0),linear-gradient(180deg,#FFF6D9 0%,#FFFDF3 55%,#FFFFFF 100%)}'
-      +'#profilePage{background-image:radial-gradient(circle at 1px 1px,rgba(51,65,85,.09) 1px,transparent 0),linear-gradient(180deg,#ECF0F5 0%,#F8FAFC 55%,#FFFFFF 100%)}'
-      +'#messagesPage{background-image:radial-gradient(circle at 1px 1px,rgba(8,145,178,.10) 1px,transparent 0),linear-gradient(180deg,#E5F5FA 0%,#F6FCFE 55%,#FFFFFF 100%)}'
-      +'@media(max-width:600px){'+pages+'{padding:12px 10px 18px;border-radius:16px;background-size:18px 18px,100% 100%}}';
+    var defs=[
+      ['#homePage','1-home','rgba(238,244,255,.60)'],
+      ['#examsPage','2-exams','rgba(234,247,241,.60)'],
+      ['#libraryPage','3-library','rgba(255,247,235,.58)'],
+      ['#lessonsPage','4-lessons','rgba(243,238,255,.60)'],
+      ['#leadersPage','5-leaders','rgba(255,249,229,.58)'],
+      ['#profilePage','6-profile','rgba(241,245,250,.62)'],
+      ['#messagesPage','7-messages','rgba(234,248,252,.60)']
+    ];
+    var css=pages+'{background-size:cover;background-position:center center;background-repeat:no-repeat;padding:18px 16px 22px;border-radius:20px;box-shadow:inset 0 0 0 1px rgba(15,23,42,.05)}';
+    for(var i=0;i<defs.length;i++){
+      var d=defs[i];
+      css+=d[0]+'{background-image:linear-gradient('+d[2]+','+d[2]+'),url(\'bg/'+d[1]+'.jpg\')}';
+    }
+    css+='@media(max-width:600px){'+pages+'{padding:12px 10px 18px;border-radius:16px}}';
     var st=document.createElement('style');
     st.id='page-bg-style';
     st.textContent=css;

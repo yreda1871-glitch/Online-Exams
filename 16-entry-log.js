@@ -147,7 +147,7 @@
       ['#examsPage','2-exams','rgba(255,255,255,.12)'],
       ['#libraryPage','9-library-v2','rgba(255,255,255,.12)'],
       ['#lessonsPage','15-lessons-v4a','rgba(255,255,255,.12)'],
-      ['#leadersPage','11-leaders-v2','rgba(255,255,255,.12)'],
+      ['#leadersPage','',''],
       ['#profilePage','12-profile-v2','rgba(255,255,255,.12)'],
       ['#messagesPage','7-messages','rgba(255,255,255,.12)']
     ];

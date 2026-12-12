@@ -356,23 +356,22 @@
   setTimeout(fixLogo,300); setTimeout(fixLogo,1200); setTimeout(fixLogo,3000);
 })();
 
-/* جلسة الجهاز: لو مفيش توكن محفوظ (زي مسار إنشاء الحساب)، ننشئه تلقائيًا */
+/* جلسة الجهاز: لو مفيش توكن محفوظ (زي مسار إنشاء الحساب)، ننشئه تلقائيًا بعد أي RPC بيرجع كود الطالب */
 (function(){
   'use strict';
-  var KEY='exam_student_session_v1', busy=false, tries=0;
+  var KEY='exam_student_session_v1', busy=false, wrapped=false;
   function has(){ try{ var s=JSON.parse(localStorage.getItem(KEY)||'null'); return !!(s&&s.token); }catch(e){ return false; } }
-  function code(){
-    try{ if(window.profile&&window.profile.student_code) return window.profile.student_code; }catch(e){}
-    try{ if(typeof profile!=='undefined'&&profile&&profile.student_code) return profile.student_code; }catch(e){}
+  function findCode(o,d){
+    if(!o||d>3||typeof o!=='object') return null;
+    if(o.student_code) return o.student_code;
+    for(var k in o){ var v=o[k]; if(v&&typeof v==='object'){ var r=findCode(v,d+1); if(r) return r; } }
     return null;
   }
-  function ensure(){
-    if(has()||busy) return;
-    var c=code();
-    if(!c) return;
+  function ensure(code){
+    if(has()||busy||!code) return;
     if(typeof db==='undefined'||!db||!db.rpc) return;
     busy=true;
-    db.rpc('create_student_session',{p_student_code:c}).then(function(r){
+    db.rpc('create_student_session',{p_student_code:String(code)}).then(function(r){
       busy=false;
       var d=r&&r.data;
       if(d&&d.status==='ok'&&d.token){
@@ -380,5 +379,17 @@
       }
     }).catch(function(){ busy=false; });
   }
-  var n=0, t=setInterval(function(){ ensure(); if(++n>60) clearInterval(t); }, 2000);
+  function wrap(){
+    try{
+      if(wrapped||typeof db==='undefined'||!db||typeof db.rpc!=='function') return;
+      wrapped=true;
+      var orig=db.rpc.bind(db);
+      db.rpc=function(){
+        var p=orig.apply(null,arguments);
+        try{ p.then(function(r){ var c=findCode(r&&r.data,0); if(c) ensure(c); }); }catch(e){}
+        return p;
+      };
+    }catch(e){}
+  }
+  var n=0,t=setInterval(function(){ wrap(); if(++n>120) clearInterval(t); }, 500);
 })();

@@ -302,3 +302,19 @@
     }
   }, true);
 })();
+
+/* تثبيت أيقونة الهيدر: بعض التحميلات بتفضل على أيقونة التطبيق المدمجة بدل شعار المنصة */
+(function(){
+  'use strict';
+  var LOGO='9-logo.svg?v=2';
+  function fixLogo(){
+    var imgs=document.querySelectorAll('.brand .mark img,.authlogo img,.mark img');
+    for(var i=0;i<imgs.length;i++){
+      var s=imgs[i].getAttribute('src')||'';
+      if(s.indexOf('9-logo.svg')<0){ imgs[i].setAttribute('src',LOGO); }
+    }
+  }
+  fixLogo();
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',fixLogo); }
+  setTimeout(fixLogo,300); setTimeout(fixLogo,1200); setTimeout(fixLogo,3000);
+})();

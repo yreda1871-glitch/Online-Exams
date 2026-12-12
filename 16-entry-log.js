@@ -191,3 +191,89 @@
     var n=0, t=setInterval(function(){ fixFaces(); if(++n>80) clearInterval(t); }, 250);
   }catch(e){}
 })();
+
+/* ============================================================
+   المكتبة: باب مقفول يفتح بالسحب أو بالضغط
+   ============================================================ */
+(function(){
+  'use strict';
+  var KEY='lib_door_opened_v1';
+  function seen(){ try{ return sessionStorage.getItem(KEY)==='1'; }catch(e){ return false; } }
+  function mark(){ try{ sessionStorage.setItem(KEY,'1'); }catch(e){} }
+  var built=false;
+
+  function build(){
+    if(built) return;
+    var page=document.getElementById('libraryPage');
+    if(!page) return;
+    built=true;
+    var st=document.createElement('style'); st.id='libDoorCss';
+    st.textContent=[
+      '#libraryPage{position:relative}',
+      '#libDoor{position:absolute;top:0;right:0;bottom:0;left:0;z-index:80;perspective:1500px;overflow:hidden;border-radius:18px;touch-action:none;cursor:grab;outline:none}',
+      '#libDoor .leaf{position:absolute;top:0;right:0;bottom:0;left:0;transform-origin:left center;transition:transform .62s cubic-bezier(.22,.8,.2,1),opacity .25s ease .35s;background:linear-gradient(100deg,#7a5233 0%,#966a44 35%,#6d4728 70%,#553318 100%);box-shadow:inset 0 0 0 12px #4a3018,inset 0 0 70px rgba(0,0,0,.55),0 18px 40px rgba(0,0,0,.28)}',
+      '#libDoor .leaf:before,#libDoor .leaf:after{content:"";position:absolute;left:8%;right:8%;border:6px solid rgba(74,48,24,.85);border-radius:10px;box-shadow:inset 0 0 24px rgba(0,0,0,.35)}',
+      '#libDoor .leaf:before{top:8%;height:38%}',
+      '#libDoor .leaf:after{bottom:8%;height:38%}',
+      '#libDoor .knob{position:absolute;top:50%;right:26px;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#c8a54a 60%,#8a6a1f);box-shadow:0 2px 6px rgba(0,0,0,.5)}',
+      '#libDoor .hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;background:rgba(255,255,255,.94);color:#1e3a5f;font-weight:700;font-size:15px;padding:10px 18px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.22);white-space:nowrap;transition:opacity .2s}',
+      '#libDoor .hint span{font-weight:400;font-size:12px;color:#5b6b7f;display:block;margin-top:2px}',
+      '#libDoor.open .leaf{transform:rotateY(-98deg);opacity:0}',
+      '#libDoor.open .hint{opacity:0}',
+      '#libDoor.gone{display:none}',
+      '@media (max-width:640px){#libDoor .hint{font-size:13px;padding:9px 14px}}'
+    ].join('');
+    document.head.appendChild(st);
+
+    var door=document.createElement('div'); door.id='libDoor'; door.tabIndex=0;
+    door.innerHTML='<div class="leaf"><i class="knob"></i></div><div class="hint">اسحب لفتح المكتبة<span>أو اضغط في أي مكان</span></div>';
+    page.appendChild(door);
+    var leaf=door.querySelector('.leaf');
+    var opened=false;
+
+    function open(){
+      if(opened) return;
+      opened=true; mark();
+      door.classList.add('open');
+      setTimeout(function(){ door.classList.add('gone'); }, 720);
+    }
+    door.addEventListener('pointerdown', function(e){
+      door.style.cursor='grabbing';
+      var x0=e.clientX;
+      function move(ev){
+        var dx=Math.max(0, ev.clientX-x0);
+        var deg=Math.min(26, dx/6);
+        leaf.style.transition='none';
+        leaf.style.transform='rotateY(-'+deg+'deg)';
+      }
+      function up(){
+        door.removeEventListener('pointermove',move);
+        door.removeEventListener('pointerup',up);
+        door.removeEventListener('pointercancel',up);
+        door.style.cursor='';
+        leaf.style.transition='';
+        leaf.style.transform='';
+        open();
+      }
+      door.addEventListener('pointermove',move);
+      door.addEventListener('pointerup',up);
+      door.addEventListener('pointercancel',up);
+    });
+    door.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } });
+  }
+
+  function tick(){
+    var page=document.getElementById('libraryPage');
+    if(!page) return;
+    if(seen()){
+      var d=document.getElementById('libDoor');
+      if(d) d.classList.add('gone');
+      return;
+    }
+    var shown = page.offsetParent!==null && getComputedStyle(page).display!=='none';
+    if(shown) build();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tick);
+  else tick();
+  var n=0, t=setInterval(function(){ tick(); if(++n>150) clearInterval(t); }, 400);
+})();

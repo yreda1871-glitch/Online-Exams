@@ -143,26 +143,33 @@
     if(document.getElementById('page-bg-style')) return;
     var pages='#homePage,#examsPage,#profilePage,#leadersPage,#libraryPage,#lessonsPage,#messagesPage';
     var defs=[
-      ['#homePage','1-home','rgba(238,244,255,.60)'],
-      ['#examsPage','2-exams','rgba(234,247,241,.60)'],
-      ['#libraryPage','3-library','rgba(255,247,235,.58)'],
-      ['#lessonsPage','4-lessons','rgba(243,238,255,.60)'],
-      ['#leadersPage','5-leaders','rgba(255,249,229,.58)'],
-      ['#profilePage','6-profile','rgba(241,245,250,.62)'],
-      ['#messagesPage','7-messages','rgba(234,248,252,.60)']
+      ['#homePage','8-home-v2','rgba(255,255,255,.12)'],
+      ['#examsPage','2-exams','rgba(255,255,255,.12)'],
+      ['#libraryPage','9-library-v2','rgba(255,255,255,.12)'],
+      ['#lessonsPage','10-lessons-v2','rgba(255,255,255,.12)'],
+      ['#leadersPage','11-leaders-v2','rgba(255,255,255,.12)'],
+      ['#profilePage','12-profile-v2','rgba(255,255,255,.12)'],
+      ['#messagesPage','7-messages','rgba(255,255,255,.12)']
     ];
-    var css=pages+'{background-size:cover;background-position:center center;background-repeat:no-repeat;padding:18px 16px 22px;border-radius:20px;box-shadow:inset 0 0 0 1px rgba(15,23,42,.05)}';
+    var css=pages+'{background-size:cover;background-position:center center;background-repeat:no-repeat;padding:26px 22px 28px;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(15,23,42,.06),0 10px 28px rgba(15,23,42,.10)}';
     for(var i=0;i<defs.length;i++){
       var d=defs[i];
       css+=d[0]+'{background-image:linear-gradient('+d[2]+','+d[2]+'),url(\'bg/'+d[1]+'.jpg\')}';
     }
-    css+='@media(max-width:600px){'+pages+'{padding:12px 10px 18px;border-radius:16px}}';
+    /* every block of text or cards sits on its own solid, calm, opaque surface */
+    css+='.section-bar{background:#fff;border-radius:16px;padding:11px 15px;box-shadow:0 4px 14px rgba(15,23,42,.07)}';
+    css+='#homePage>p.muted,#examsPage>p.muted,#libraryPage>p.muted,#lessonsPage>p.muted,#leadersPage>p.muted,#profilePage>p.muted,#messagesPage>p.muted,#homePage>h2,#libraryPage>h2,#lessonsPage>h2{background:#fff;border-radius:14px;padding:10px 15px;box-shadow:0 4px 14px rgba(15,23,42,.06)}';
+    css+='.lesson-empty{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 14px rgba(15,23,42,.06)}';
+    css+='.site-footer{background:#fff;border-radius:14px;padding:10px 15px;box-shadow:0 4px 14px rgba(15,23,42,.06)}';
+    css+='.book-card,.lesson-card,.examcard,.leader-card,.pc-card{box-shadow:0 8px 22px rgba(15,23,42,.10)}';
+    css+='@media(max-width:600px){'+pages+'{padding:18px 14px 20px;border-radius:18px}.section-bar{padding:9px 12px}}';
     var st=document.createElement('style');
     st.id='page-bg-style';
     st.textContent=css;
     (document.head||document.documentElement).appendChild(st);
   }catch(e){}
 })();
+
 
 /* assistant avatar: never paint the broken-image icon before the face is set */
 (function(){

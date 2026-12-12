@@ -135,3 +135,25 @@
     (document.head||document.documentElement).appendChild(st);
   }catch(e){}
 })();
+
+
+/* soft themed backdrop behind each main page's content */
+(function(){
+  try{
+    if(document.getElementById('page-bg-style')) return;
+    var pages='#homePage,#examsPage,#profilePage,#leadersPage,#libraryPage,#lessonsPage,#messagesPage';
+    var css=pages+'{border-radius:22px;padding:16px 14px 22px;background-repeat:no-repeat;background-size:22px 22px,100% 100%;box-shadow:inset 0 0 0 1px rgba(15,23,42,.05)}'
+      +'#homePage{background-image:radial-gradient(circle at 1px 1px,rgba(37,99,235,.10) 1px,transparent 0),linear-gradient(180deg,#E9F1FF 0%,#F7FAFF 55%,#FFFFFF 100%)}'
+      +'#examsPage{background-image:radial-gradient(circle at 1px 1px,rgba(5,150,105,.10) 1px,transparent 0),linear-gradient(180deg,#E6F6EE 0%,#F5FBF8 55%,#FFFFFF 100%)}'
+      +'#libraryPage{background-image:radial-gradient(circle at 1px 1px,rgba(217,119,6,.10) 1px,transparent 0),linear-gradient(180deg,#FFF3DE 0%,#FFFBF2 55%,#FFFFFF 100%)}'
+      +'#lessonsPage{background-image:radial-gradient(circle at 1px 1px,rgba(124,58,237,.10) 1px,transparent 0),linear-gradient(180deg,#F0E9FF 0%,#FAF7FF 55%,#FFFFFF 100%)}'
+      +'#leadersPage{background-image:radial-gradient(circle at 1px 1px,rgba(180,120,0,.10) 1px,transparent 0),linear-gradient(180deg,#FFF6D9 0%,#FFFDF3 55%,#FFFFFF 100%)}'
+      +'#profilePage{background-image:radial-gradient(circle at 1px 1px,rgba(51,65,85,.09) 1px,transparent 0),linear-gradient(180deg,#ECF0F5 0%,#F8FAFC 55%,#FFFFFF 100%)}'
+      +'#messagesPage{background-image:radial-gradient(circle at 1px 1px,rgba(8,145,178,.10) 1px,transparent 0),linear-gradient(180deg,#E5F5FA 0%,#F6FCFE 55%,#FFFFFF 100%)}'
+      +'@media(max-width:600px){'+pages+'{padding:12px 10px 18px;border-radius:16px;background-size:18px 18px,100% 100%}}';
+    var st=document.createElement('style');
+    st.id='page-bg-style';
+    st.textContent=css;
+    (document.head||document.documentElement).appendChild(st);
+  }catch(e){}
+})();

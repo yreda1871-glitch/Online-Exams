@@ -143,7 +143,7 @@
     if(document.getElementById('page-bg-style')) return;
     var pages='#homePage,#examsPage,#profilePage,#leadersPage,#libraryPage,#lessonsPage,#messagesPage';
     var defs=[
-      ['#homePage','14-home-v3','rgba(255,255,255,.12)'],
+      ['#homePage','',''],
       ['#examsPage','2-exams','rgba(255,255,255,.12)'],
       ['#libraryPage','9-library-v2','rgba(255,255,255,.12)'],
       ['#lessonsPage','15-lessons-v4a','rgba(255,255,255,.12)'],
@@ -154,6 +154,7 @@
     var css=pages+'{background-size:cover;background-position:center center;background-repeat:no-repeat;padding:26px 22px 28px;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(15,23,42,.06),0 10px 28px rgba(15,23,42,.10)}';
     for(var i=0;i<defs.length;i++){
       var d=defs[i];
+      if(!d[1]){ css+=d[0]+'{background-image:none;background-color:#fff}'; continue; }
       css+=d[0]+'{background-image:linear-gradient('+d[2]+','+d[2]+'),url(\'bg/'+d[1]+'.jpg\')}';
     }
     /* every block of text or cards sits on its own solid, calm, opaque surface */

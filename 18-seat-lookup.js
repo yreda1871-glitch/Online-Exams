@@ -188,6 +188,12 @@ function build(){
    '.seat-info>div{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:9px 12px}',
    '.seat-info b{font-size:13.5px;color:#0F172A;line-height:1.6}',
    '.seat-foot{padding:9px 14px;background:#fff;border-top:1px solid #E2E8F0;color:#64748B;font-size:11.5px;line-height:1.7;text-align:center}',
+   '.seat-auth-box{margin-top:14px}',
+   '.seat-auth-btn{width:100%;display:flex;align-items:center;gap:11px;background:#fff;border:1.5px solid #D1FAE5;border-radius:16px;padding:13px 15px;font:inherit;text-align:start;cursor:pointer;box-shadow:0 4px 14px rgba(5,150,105,.10)}',
+   '.seat-auth-btn>span{font-size:22px;flex:0 0 auto}',
+   '.seat-auth-btn b{display:block;font-size:15px;color:#065F46}',
+   '.seat-auth-btn small{display:block;font-size:11.5px;color:#64748B;margin-top:2px}',
+   '.seat-auth-btn:hover{border-color:#059669}',
    '@media(max-width:600px){.seat-shell{max-height:94dvh;border-radius:18px}.seat-seat b{font-size:26px}}'
   ].join('\n');
   document.head.appendChild(st);
@@ -209,6 +215,13 @@ function build(){
   inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();render();}});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')seatClose();});
   window.seatOpen=seatOpen;window.seatClose=seatClose;window.seatPick=seatPick;window.seatClear=seatClear;
+  var auth=document.getElementById('authView');
+  if(auth&&!document.getElementById('seatAuthBtn')){
+    var box=document.createElement('div');
+    box.className='seat-auth-box';
+    box.innerHTML='<button type="button" id="seatAuthBtn" class="seat-auth-btn" onclick="seatOpen()"><span>🪑</span><span><b>أرقام الجلوس</b><small>اكتب اسمك وهتلاقي رقم مقعدك — مش محتاج حساب</small></span></button>';
+    auth.appendChild(box);
+  }
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);
 else build();

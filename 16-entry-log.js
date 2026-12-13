@@ -398,7 +398,8 @@
 (function(){try{if(document.querySelector('script[data-seat-lookup]'))return;var s=document.createElement('script');s.src='18-seat-lookup.js?v=5';s.async=false;s.setAttribute('data-seat-lookup','1');document.body.appendChild(s);}catch(e){}})();
 
 /* حفظ بطاقة رقم الجلوس كصورة — تحميل الموديول */
-(function(){try{if(document.querySelector('script[data-seat-save]'))return;var s=document.createElement('script');s.src='19-seat-card-save.js?v=8';s.async=false;s.setAttribute('data-seat-save','1');document.body.appendChild(s);}catch(e){}})();
+(function(){try{if(document.querySelector('script[data-seat-base]'))return;var s=document.createElement('script');s.src='card-base-data.js?v=1';s.async=false;s.setAttribute('data-seat-base','1');document.body.appendChild(s);}catch(e){}})();
+(function(){try{if(document.querySelector('script[data-seat-save]'))return;var s=document.createElement('script');s.src='19-seat-card-save.js?v=9';s.async=false;s.setAttribute('data-seat-save','1');document.body.appendChild(s);}catch(e){}})();
 
 /* صفحة الدخول: الفرقة الافتراضية = الأولى */
 (function(){

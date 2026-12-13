@@ -7,7 +7,27 @@
 var W=1080;
 var NAVY='#0f2744', NAVY2='#1b3f68', INK='#0f2744', MUTED='#64748b',
     GOLD='#d4af37', GOLD2='#f0d878', LINE='rgba(212,175,55,.35)';
-var FONT='"Tajawal","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif';
+var FONT='"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",sans-serif';
+
+/* ---------- تحميل خط عربي حلو للكانفس ---------- */
+var FONT_READY=(function(){
+  try{
+    if(!document.querySelector('link[data-seat-font]')){
+      var l=document.createElement('link');
+      l.rel='stylesheet'; l.setAttribute('data-seat-font','1');
+      l.href='https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap';
+      document.head.appendChild(l);
+    }
+    if(document.fonts && document.fonts.load){
+      var want=['400 20px Cairo','700 20px Cairo','800 20px Cairo','900 20px Cairo'];
+      return Promise.race([
+        Promise.all(want.map(function(f){ return document.fonts.load(f,'أبج'); })),
+        new Promise(function(r){ setTimeout(r,4000); })
+      ]).catch(function(){});
+    }
+  }catch(e){}
+  return Promise.resolve();
+})();
 
 /* ---------- أدوات نص ---------- */
 function txt(el){ return el ? String(el.textContent||'').replace(/\s+/g,' ').trim() : ''; }
@@ -105,7 +125,54 @@ function wrapLines(ctx,text,maxW){
 }
 
 /* ---------- أفاتار ---------- */
+/* صورة الطالب الحقيقية: بنجيبها من profiles.avatar_url بكود الطالب.
+   لو مفيش صورة حقيقية، نرسم الولد/البنت حسب الاسم. */
+var AV_STATE={url:null,img:null,gender:null,code:null};
+var AV_READY=Promise.resolve();
+function resolveAvatar(code){
+  AV_STATE={url:null,img:null,gender:null,code:code||''};
+  if(!code) return Promise.resolve(null);
+  return Promise.resolve().then(function(){
+    if(typeof window.ensureDb!=='function') return null;
+    return window.ensureDb();
+  }).then(function(c){
+    if(!c||typeof c.from!=='function') return null;
+    return c.from('profiles').select('avatar_url,gender').eq('student_code',code).limit(1);
+  }).then(function(res){
+    var row=res&&res.data&&res.data[0]; if(!row) return null;
+    var u=(row.avatar_url||'').trim();
+    if(row.gender==='m'||row.gender==='f') AV_STATE.gender=row.gender;
+    if(!/^https?:\/\//i.test(u)) return null;
+    AV_STATE.url=u;
+    return new Promise(function(resolve){
+      var img=new Image();
+      img.crossOrigin='anonymous';
+      img.onload=function(){ AV_STATE.img=img; resolve(img); };
+      img.onerror=function(){ AV_STATE.url=null; resolve(null); };
+      img.src=u;
+    });
+  }).catch(function(){ return null; });
+}
 function drawAvatar(ctx,cx,cy,r,girl){
+  var img=AV_STATE.img;
+  if(img && img.complete && img.naturalWidth){
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx,cy,r+7,0,Math.PI*2);
+    ctx.fillStyle='rgba(212,175,55,.16)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.fillStyle='#12324f'; ctx.fill();
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.clip();
+    /* contain: الصورة كلها تبان جوه الدايرة، من غير تمدد ولا قص للوش */
+    var k=Math.min((2*r)/img.naturalWidth,(2*r)/img.naturalHeight);
+    var dw=img.naturalWidth*k, dh=img.naturalHeight*k;
+    ctx.drawImage(img, cx-dw/2, cy-dh/2, dw, dh);
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.lineWidth=5; ctx.strokeStyle='rgba(212,175,55,.9)'; ctx.stroke();
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.beginPath(); ctx.arc(cx,cy,r+7,0,Math.PI*2);
   ctx.fillStyle='rgba(212,175,55,.16)'; ctx.fill();
@@ -363,6 +430,15 @@ function decorate(detailEl){
   av.innerHTML=avatarSVG(d.girl);
   detailEl.insertBefore(av, detailEl.firstChild);
 
+  /* صورة الطالب الحقيقية لو موجودة، وإلا نرسم حسب الجنس المسجل */
+  AV_READY=resolveAvatar(d.code).then(function(){
+    if(AV_STATE.gender){ d.girl=(AV_STATE.gender==='f'); av.innerHTML=avatarSVG(d.girl); }
+    if(AV_STATE.url){
+      av.classList.add('has-photo');
+      av.innerHTML='<img src="'+AV_STATE.url+'" alt="" referrerpolicy="no-referrer">';
+    }
+  });
+
   var ex=document.createElement('div');
   ex.className='seat-expect';
   ex.innerHTML='<small>النتيجة المتوقعة</small><b>'+d.pct+'%</b><i>'+d.grade+'</i>';
@@ -378,7 +454,7 @@ function decorate(detailEl){
     var old=b.innerHTML;
     b.disabled=true;
     b.innerHTML='<span aria-hidden="true">⏳</span> جاري التحضير...';
-    setTimeout(function(){
+    Promise.all([AV_READY,FONT_READY]).then(function(){ return new Promise(function(r){ setTimeout(r,60); }); }).then(function(){
       try{
         save(draw(data),data);
         b.innerHTML='<span aria-hidden="true">✅</span> اتحفظت';
@@ -387,7 +463,7 @@ function decorate(detailEl){
         b.innerHTML='<span aria-hidden="true">⚠️</span> حاول تاني';
         b.disabled=false;
       }
-    },60);
+    });
   });
   detailEl.appendChild(b);
 }
@@ -402,6 +478,7 @@ function css(){
    '.seat-detail.seat-gold:before{content:"";position:absolute;inset:6px;border-radius:19px;border:1px solid rgba(212,175,55,.25);pointer-events:none}'+
    '.seat-avatar{width:86px;height:86px;margin:2px auto 10px;border-radius:50%;box-shadow:0 0 0 3px rgba(212,175,55,.9),0 8px 20px rgba(0,0,0,.35);overflow:hidden;background:#12324f}'+
    '.seat-avatar svg{display:block;width:100%;height:100%}'+
+   '.seat-avatar img{display:block;width:100%;height:100%;object-fit:contain;background:#12324f}'+
    '.seat-detail.seat-gold .seat-who{text-align:center}'+
    '.seat-detail.seat-gold .seat-who small{color:rgba(255,255,255,.6)!important}'+
    '.seat-detail.seat-gold .seat-who b{color:#f0d878!important;font-weight:900;font-size:19px;line-height:1.6}'+

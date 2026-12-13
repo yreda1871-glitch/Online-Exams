@@ -39,8 +39,18 @@ function expectedPct(seat,name){
   var s=String(seat||'')+'|'+String(name||'');
   var h=0;
   for(var i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))>>>0; }
-  var v=45+(h%51);          /* 45% إلى 95% */
+  var v=55+(h%41);          /* 55% إلى 95% */
   return v;
+}
+
+/* ---------- التقدير حسب النسبة ---------- */
+function gradeOf(pct){
+  var p=Number(pct)||0;
+  if(p>=85) return 'ممتاز';
+  if(p>=75) return 'جيد جدًا';
+  if(p>=65) return 'جيد';
+  if(p>=50) return 'مقبول';
+  return 'ضعيف';
 }
 
 /* ---------- قراءة بيانات الكارت ---------- */
@@ -59,6 +69,7 @@ function readCard(detailEl){
   }
   out.girl = isGirlName(out.name);
   out.pct  = expectedPct(out.seat,out.name);
+  out.grade = gradeOf(out.pct);
   return out;
 }
 
@@ -193,7 +204,7 @@ function buildOps(data){
 
   /* النتيجة المتوقعة */
   y+=10;
-  ops.push({t:'expect',y:y,pct:data.pct});
+  ops.push({t:'expect',y:y,pct:data.pct,grade:data.grade});
   y+=128;
 
   return {ops:ops,height:y+6};
@@ -273,7 +284,9 @@ function draw(data){
       ctx.textAlign='right'; ctx.fillStyle='rgba(255,255,255,.72)'; setFont(ctx,'700',24);
       ctx.fillText('النتيجة المتوقعة', bx+bw-28, by+42);
       ctx.textAlign='left'; ctx.fillStyle=GOLD2; setFont(ctx,'800',44);
-      ctx.fillText(op.pct+'%', bx+28, by+66);
+      ctx.fillText(op.pct+'%', bx+28, by+62);
+      ctx.textAlign='right'; ctx.fillStyle='rgba(255,255,255,.9)'; setFont(ctx,'700',26);
+      ctx.fillText(op.grade||'', bx+bw-28, by+80);
       continue;
     }
     ctx.textAlign=op.align;
@@ -352,7 +365,7 @@ function decorate(detailEl){
 
   var ex=document.createElement('div');
   ex.className='seat-expect';
-  ex.innerHTML='<small>النتيجة المتوقعة</small><b>'+d.pct+'%</b>';
+  ex.innerHTML='<small>النتيجة المتوقعة</small><b>'+d.pct+'%</b><i>'+d.grade+'</i>';
   detailEl.appendChild(ex);
 
   var b=document.createElement('button');
@@ -401,6 +414,7 @@ function css(){
    '.seat-expect{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.55)}'+
    '.seat-expect small{color:rgba(255,255,255,.78)!important;font-weight:700;font-size:12.5px}'+
    '.seat-expect b{color:#f0d878;font-weight:900;font-size:24px}'+
+   '.seat-expect i{font-style:normal;color:#0f2744;background:#f0d878;border-radius:999px;padding:5px 12px;font-weight:900;font-size:13px}'+
    '.seat-save{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:13px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#d4af37,#b8901f);color:#12253d;font:900 15px/1 "Tajawal","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(212,175,55,.35)}'+
    '.seat-save:active{transform:translateY(1px)}'+
    '.seat-save:disabled{opacity:.75;cursor:default}'+

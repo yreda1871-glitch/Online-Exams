@@ -414,3 +414,4 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',setYear);
   var n=0,t=setInterval(function(){ setYear(); if(++n>200) clearInterval(t); }, 1200);
 })();
+(function(){try{if(document.querySelector('script[data-no-auto-lib]'))return;var s=document.createElement('script');s.src='20-no-auto-library.js?v=1';s.async=false;s.setAttribute('data-no-auto-lib','1');document.body.appendChild(s);}catch(e){}})();

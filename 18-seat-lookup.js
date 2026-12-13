@@ -215,14 +215,7 @@ function build(){
   inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();render();}});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')seatClose();});
   window.seatOpen=seatOpen;window.seatClose=seatClose;window.seatPick=seatPick;window.seatClear=seatClear;
-  var auth=document.getElementById('authView');
-  if(auth&&!document.getElementById('seatAuthBtn')){
-    var box=document.createElement('div');
-    box.className='seat-auth-box';
-    box.innerHTML='<button type="button" id="seatAuthBtn" class="seat-auth-btn" onclick="seatOpen()"><span>🪑</span><span><b>أرقام الجلوس</b><small>اكتب اسمك وهتلاقي رقم مقعدك — مش محتاج حساب</small></span></button>';
-    var tabs=document.getElementById('authTabs');
-    if(tabs&&tabs.parentNode===auth&&tabs.nextSibling)auth.insertBefore(box,tabs.nextSibling);else auth.insertBefore(box,auth.firstChild);
-  }
+
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);
 else build();

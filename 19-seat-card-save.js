@@ -640,27 +640,33 @@ function decorate(detailEl){
   ex.innerHTML='<small>النسبة المتوقعة</small><b>'+d.pct+'%</b><i>'+d.grade+'</i><span class="seat-star" aria-hidden="true">★</span>';
   detailEl.appendChild(ex);
 
-  var b=document.createElement('button');
-  b.type='button';
-  b.className='seat-save';
-  b.innerHTML='<span aria-hidden="true">📷</span> حفظ البطاقة كصورة';
-  b.addEventListener('click',function(ev){
-    ev.preventDefault(); ev.stopPropagation();
+  var saveBtns=[];
+  function runSave(){
     var data=readCard(detailEl);
-    var old=b.innerHTML;
-    b.disabled=true;
-    b.innerHTML='<span aria-hidden="true">⏳</span> جاري التحضير...';
+    saveBtns.forEach(function(x){ x.disabled=true; x.innerHTML='<span aria-hidden="true">⏳</span> جاري التحضير...'; });
     Promise.all([AV_READY,FONT_READY,BASE_READY]).then(function(){ return new Promise(function(r){ setTimeout(r,60); }); }).then(function(){
       try{
         save(draw(data),data);
-        b.innerHTML='<span aria-hidden="true">✅</span> اتحفظت';
-        setTimeout(function(){ b.innerHTML=old; b.disabled=false; },2400);
+        saveBtns.forEach(function(x){ x.innerHTML='<span aria-hidden="true">✅</span> اتحفظت'; });
+        setTimeout(function(){ saveBtns.forEach(function(x){ x.innerHTML=x._label; x.disabled=false; }); },2400);
       }catch(e){
-        b.innerHTML='<span aria-hidden="true">⚠️</span> حاول تاني';
-        b.disabled=false;
+        saveBtns.forEach(function(x){ x.innerHTML='<span aria-hidden="true">⚠️</span> حاول تاني'; x.disabled=false; });
       }
     });
-  });
+  }
+  function makeSaveBtn(cls, label){
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='seat-save'+cls;
+    btn.innerHTML=label;
+    btn._label=label;
+    btn.addEventListener('click',function(ev){ ev.preventDefault(); ev.stopPropagation(); runSave(); });
+    saveBtns.push(btn);
+    return btn;
+  }
+  var bTop=makeSaveBtn(' seat-save-top','<span aria-hidden="true" class="seat-save-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10"/><path d="M7.8 9.6 12 13.8l4.2-4.2"/><path d="M4.5 19.5h15"/></svg></span> حفظ البطاقة');
+  detailEl.insertBefore(bTop, detailEl.firstChild);
+  var b=makeSaveBtn('','<span aria-hidden="true">📷</span> حفظ البطاقة كصورة');
   detailEl.appendChild(b);
 
   /* معاينة مطابقة للصورة المحفوظة: نرسم نفس الكارت ونعرضه كصورة داخل الصفحة */
@@ -669,7 +675,7 @@ function decorate(detailEl){
   pv.className='seat-card-img';
   pv.alt='بطاقة رقم الجلوس';
   pv.style.display='none';
-  detailEl.insertBefore(pv, detailEl.firstChild);
+  detailEl.insertBefore(pv, bTop.nextSibling);
   detailEl._seatSig=sigOf(readCard(detailEl));
   paintPreview(detailEl);
 }
@@ -719,9 +725,14 @@ function css(){
    '.seat-gold .seat-info>div{border-color:rgba(212,175,55,.35)!important;background:rgba(255,255,255,.05)!important}'+
    '.seat-detail.seat-img{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible}'+
    '.seat-detail.seat-img:before{display:none!important}'+
-   '.seat-card-img{display:block;margin:0 auto;width:100%;height:auto;max-height:calc(100vh - 200px);object-fit:contain;border-radius:20px;box-shadow:0 12px 30px rgba(9,20,38,.45)}'+
+   '.seat-card-img{display:block;margin:0 auto;width:100%;height:auto;max-height:calc(100vh - 250px);object-fit:contain;border-radius:20px;box-shadow:0 12px 30px rgba(9,20,38,.45)}'+
    '.seat-detail.seat-img>*:not(.seat-card-img):not(.seat-save){display:none!important}'+
-   '.seat-detail.seat-img .seat-save{margin-top:10px}';
+   '.seat-detail.seat-img .seat-save{margin-top:10px}'+
+   '.seat-save.seat-save-top{margin:0 0 8px;background:linear-gradient(135deg,#f4e08a,#d4af37 60%,#b8901f);box-shadow:0 6px 16px rgba(212,175,55,.35)}'+
+   '.seat-save.seat-save-top span{font-size:19px;line-height:1}'+
+   '.seat-save .seat-save-ico{display:inline-flex;align-items:center}'+
+   '.seat-save .seat-save-ico svg{display:block}'+
+   '.seat-detail.seat-img .seat-save.seat-save-top{margin:0 0 8px}';
   (document.head||document.documentElement).appendChild(st);
 }
 

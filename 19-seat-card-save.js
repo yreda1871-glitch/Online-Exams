@@ -689,8 +689,6 @@ function decorate(detailEl){
   }
   var bTop=makeSaveBtn(' seat-save-top','<span aria-hidden="true" class="seat-save-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10"/><path d="M7.8 9.6 12 13.8l4.2-4.2"/><path d="M4.5 19.5h15"/></svg></span> حفظ البطاقة');
   detailEl.insertBefore(bTop, detailEl.firstChild);
-  var b=makeSaveBtn('','<span aria-hidden="true">📷</span> حفظ البطاقة كصورة');
-  detailEl.appendChild(b);
 
   /* معاينة مطابقة للصورة المحفوظة: نرسم نفس الكارت ونعرضه كصورة داخل الصفحة */
   detailEl._seatEx=ex;

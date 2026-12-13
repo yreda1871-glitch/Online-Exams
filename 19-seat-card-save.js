@@ -343,7 +343,7 @@ function buildOps(data){
 }
 
 /* ---------- الرسم ---------- */
-function draw(data){
+function drawFallback(data){
   var PAD=56, CW=W-120, HEAD=300, FOOT=140;
   var L=buildOps(data);
   var cardH=Math.round(L.height+PAD*2);
@@ -490,6 +490,74 @@ function save(canvas,d){
   }
 }
 
+
+/* ---------- الصورة الأساس: كارت الموك-أب نفسه، والنص الحي فوقه ---------- */
+var BASE_URL='card-base.jpg';
+var BASE_IMG=null;
+var BASE_READY=(function(){
+  try{
+    return new Promise(function(resolve){
+      var img=new Image();
+      img.onload=function(){ BASE_IMG=img; resolve(img); };
+      img.onerror=function(){ resolve(null); };
+      img.src=BASE_URL;
+    });
+  }catch(e){ return Promise.resolve(null); }
+})();
+
+function drawBase(data){
+  var b=BASE_IMG;
+  var MW=1041, MH=1510;
+  var H=Math.round(W*MH/MW);
+  var c=document.createElement('canvas'); c.width=W; c.height=H;
+  var ctx=c.getContext('2d');
+  ctx.drawImage(b,0,0,W,H);
+  var k=W/MW;
+  ctx.direction='rtl'; ctx.textBaseline='alphabetic';
+
+  /* أفاتار الولد/البنت جوه الحلقة الذهبية */
+  drawAvatar(ctx, 520*k, 400*k, 88*k, !!data.girl);
+
+  var name=data.name||'—';
+  var namePx=fitPx(ctx,name,700*k,46*k,26*k,'800');
+  setFont(ctx,'800',namePx);
+  ctx.textAlign='center'; ctx.fillStyle='#f4d977';
+  ctx.fillText(name, 520*k, 570*k);
+
+  var seat=data.seat||'—';
+  var seatPx=fitPx(ctx,seat,360*k,112*k,54*k,'800');
+  setFont(ctx,'800',seatPx);
+  ctx.fillStyle='#ffffff';
+  ctx.fillText(seat, 524*k, 742*k);
+
+  ctx.textAlign='right'; ctx.fillStyle='#ffffff';
+  setFont(ctx,'700',34*k);
+  ctx.fillText(data.code||'—', 864*k, 890*k);
+
+  setFont(ctx,'700',31*k);
+  var prog=wrapLines(ctx,data.program||'—',620*k);
+  for(var i=0;i<Math.min(prog.length,2);i++){
+    ctx.fillText(prog[i], 846*k, (1004+i*34)*k);
+  }
+
+  setFont(ctx,'700',33*k);
+  ctx.fillText(data.status||'—', 838*k, 1108*k);
+
+  ctx.textAlign='left'; ctx.fillStyle='#f4d977';
+  setFont(ctx,'800',74*k);
+  ctx.fillText((data.pct||0)+'%', 136*k, 1238*k);
+
+  ctx.textAlign='right'; ctx.fillStyle='#ffffff';
+  setFont(ctx,'800',34*k);
+  ctx.fillText(data.grade||'', 858*k, 1244*k);
+  return c;
+}
+
+function draw(data){
+  if(BASE_IMG && BASE_IMG.naturalWidth) return drawBase(data);
+  return drawFallback(data);
+}
+
 /* ---------- تجميل كارت النتيجة + الزرار ---------- */
 function avatarSVG(girl){
   var skin='#f6d5b6', hair='#2b2119';
@@ -517,6 +585,30 @@ function laurelSVG(dir){
   s+='</svg>';
   if(dir<0) s='<span class="seat-laurel-flip">'+s+'</span>';
   return s;
+}
+
+function sigOf(d){
+  return [d.name,d.seat,d.code,d.program,d.status,d.pct,d.grade,d.girl].join('|');
+}
+function paintPreview(el){
+  var pv=el.querySelector('.seat-card-img');
+  if(!pv) return;
+  Promise.all([AV_READY,FONT_READY,BASE_READY]).then(function(){ return new Promise(function(r){ setTimeout(r,80); }); }).then(function(){
+    try{
+      pv.src=draw(readCard(el)).toDataURL('image/jpeg',0.92);
+      pv.style.display='block';
+      el.classList.add('seat-img');
+    }catch(e){}
+  });
+}
+function refresh(el){
+  try{
+    var d=readCard(el), sig=sigOf(d);
+    if(el._seatSig===sig) return;
+    el._seatSig=sig;
+    if(el._seatEx) el._seatEx.innerHTML='<small>النسبة المتوقعة</small><b>'+d.pct+'%</b><i>'+d.grade+'</i><span class="seat-star" aria-hidden="true">★</span>';
+    paintPreview(el);
+  }catch(e){}
 }
 
 function decorate(detailEl){
@@ -558,7 +650,7 @@ function decorate(detailEl){
     var old=b.innerHTML;
     b.disabled=true;
     b.innerHTML='<span aria-hidden="true">⏳</span> جاري التحضير...';
-    Promise.all([AV_READY,FONT_READY]).then(function(){ return new Promise(function(r){ setTimeout(r,60); }); }).then(function(){
+    Promise.all([AV_READY,FONT_READY,BASE_READY]).then(function(){ return new Promise(function(r){ setTimeout(r,60); }); }).then(function(){
       try{
         save(draw(data),data);
         b.innerHTML='<span aria-hidden="true">✅</span> اتحفظت';
@@ -570,6 +662,16 @@ function decorate(detailEl){
     });
   });
   detailEl.appendChild(b);
+
+  /* معاينة مطابقة للصورة المحفوظة: نرسم نفس الكارت ونعرضه كصورة داخل الصفحة */
+  detailEl._seatEx=ex;
+  var pv=document.createElement('img');
+  pv.className='seat-card-img';
+  pv.alt='بطاقة رقم الجلوس';
+  pv.style.display='none';
+  detailEl.insertBefore(pv, detailEl.firstChild);
+  detailEl._seatSig=sigOf(readCard(detailEl));
+  paintPreview(detailEl);
 }
 
 /* ---------- أنماط ---------- */
@@ -614,14 +716,22 @@ function css(){
    '.seat-gold .seat-info>div:nth-child(1):before{background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23f0d878\' stroke-width=\'2\' stroke-linecap=\'round\'%3E%3Ccircle cx=\'12\' cy=\'8\' r=\'3.6\'/%3E%3Cpath d=\'M5 20c1.6-4.2 5-6 7-6s5.4 1.8 7 6\'/%3E%3C/svg%3E")}'+
    '.seat-gold .seat-info>div:nth-child(2):before{background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23f0d878\' stroke-width=\'2\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M3 9l9-4 9 4-9 4z\'/%3E%3Cpath d=\'M7 11v5c0 2 10 2 10 0v-5\'/%3E%3C/svg%3E")}'+
    '.seat-gold .seat-info>div:nth-child(3):before{background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23f0d878\' stroke-width=\'2\' stroke-linecap=\'round\'%3E%3Crect x=\'6\' y=\'3\' width=\'12\' height=\'18\' rx=\'2\'/%3E%3Cpath d=\'M9 8h6M9 12h6M9 16h4\'/%3E%3C/svg%3E")}'+
-   '.seat-gold .seat-info>div{border-color:rgba(212,175,55,.35)!important;background:rgba(255,255,255,.05)!important}';
+   '.seat-gold .seat-info>div{border-color:rgba(212,175,55,.35)!important;background:rgba(255,255,255,.05)!important}'+
+   '.seat-detail.seat-img{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible}'+
+   '.seat-detail.seat-img:before{display:none!important}'+
+   '.seat-card-img{display:block;margin:0 auto;width:100%;height:auto;max-height:calc(100vh - 200px);object-fit:contain;border-radius:20px;box-shadow:0 12px 30px rgba(9,20,38,.45)}'+
+   '.seat-detail.seat-img>*:not(.seat-card-img):not(.seat-save){display:none!important}'+
+   '.seat-detail.seat-img .seat-save{margin-top:10px}';
   (document.head||document.documentElement).appendChild(st);
 }
 
 /* ---------- مراقبة الظهور ---------- */
 function scan(){
   var boxes=document.querySelectorAll('.seat-detail');
-  for(var i=0;i<boxes.length;i++) decorate(boxes[i]);
+  for(var i=0;i<boxes.length;i++){
+    if(boxes[i].getAttribute('data-seat-card')==='1') refresh(boxes[i]);
+    else decorate(boxes[i]);
+  }
 }
 function boot(){
   css(); scan();

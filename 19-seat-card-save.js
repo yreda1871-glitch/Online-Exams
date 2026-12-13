@@ -194,7 +194,23 @@ function drawDecor(ctx){
    لو مفيش صورة حقيقية، نرسم الولد/البنت حسب الاسم. */
 var AV_STATE={url:null,img:null,gender:null,code:null};
 var AV_READY=Promise.resolve();
-function resolveAvatar(code){
+/* نفس صورة صفحة المتفوقين: AVATAR_SQ[m|f] اللي في الصفحة، ولو فيه صورة حقيقية بنستخدمها */
+function sqAvatar(girl){
+  try{
+    if(typeof AVATAR_SQ!=='undefined' && AVATAR_SQ) return AVATAR_SQ[girl?'f':'m']||null;
+  }catch(e){}
+  return null;
+}
+function loadImg(u){
+  return new Promise(function(resolve){
+    var img=new Image();
+    try{ img.crossOrigin='anonymous'; }catch(e){}
+    img.onload=function(){ AV_STATE.img=img; resolve(img); };
+    img.onerror=function(){ AV_STATE.url=null; AV_STATE.img=null; resolve(null); };
+    img.src=u;
+  });
+}
+function resolveAvatar(code,girl){
   AV_STATE={url:null,img:null,gender:null,code:code||''};
   if(!code) return Promise.resolve(null);
   return Promise.resolve().then(function(){
@@ -204,18 +220,16 @@ function resolveAvatar(code){
     if(!c||typeof c.from!=='function') return null;
     return c.from('profiles').select('avatar_url,gender').eq('student_code',code).limit(1);
   }).then(function(res){
-    var row=res&&res.data&&res.data[0]; if(!row) return null;
-    var u=(row.avatar_url||'').trim();
-    if(row.gender==='m'||row.gender==='f') AV_STATE.gender=row.gender;
-    if(!/^https?:\/\//i.test(u)) return null;
-    AV_STATE.url=u;
-    return new Promise(function(resolve){
-      var img=new Image();
-      img.crossOrigin='anonymous';
-      img.onload=function(){ AV_STATE.img=img; resolve(img); };
-      img.onerror=function(){ AV_STATE.url=null; resolve(null); };
-      img.src=u;
-    });
+    var row=res&&res.data&&res.data[0];
+    var u=row?String(row.avatar_url||'').trim():'';
+    if(row&&(row.gender==='m'||row.gender==='f')) AV_STATE.gender=row.gender;
+    if(/^(https?:\/\/|data:image\/)/i.test(u) && !/mascot/i.test(u)){
+      AV_STATE.url=u;
+      return loadImg(u).then(function(img){ if(img) return img; var sq=sqAvatar(girl); return sq?(AV_STATE.url=sq, loadImg(sq)):null; });
+    }
+    var sq=sqAvatar(girl);
+    if(sq){ AV_STATE.url=sq; return loadImg(sq); }
+    return null;
   }).catch(function(){ return null; });
 }
 function drawAvatar(ctx,cx,cy,r,girl){
@@ -228,8 +242,8 @@ function drawAvatar(ctx,cx,cy,r,girl){
     ctx.fillStyle='#12324f'; ctx.fill();
     ctx.save();
     ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.clip();
-    /* contain: الصورة كلها تبان جوه الدايرة، من غير تمدد ولا قص للوش */
-    var k=Math.min((2*r)/img.naturalWidth,(2*r)/img.naturalHeight);
+    /* cover زي صفحة المتفوقين بالظبط (دايرة + الصورة مالية الإطار) */
+    var k=Math.max((2*r)/img.naturalWidth,(2*r)/img.naturalHeight);
     var dw=img.naturalWidth*k, dh=img.naturalHeight*k;
     ctx.drawImage(img, cx-dw/2, cy-dh/2, dw, dh);
     ctx.restore();
@@ -627,7 +641,7 @@ function decorate(detailEl){
   detailEl.insertBefore(wrap, detailEl.firstChild);
 
   /* صورة الطالب الحقيقية لو موجودة، وإلا نرسم حسب الجنس المسجل */
-  AV_READY=resolveAvatar(d.code).then(function(){
+  AV_READY=resolveAvatar(d.code, d.girl).then(function(){
     if(AV_STATE.gender){ d.girl=(AV_STATE.gender==='f'); av.innerHTML=avatarSVG(d.girl); }
     if(AV_STATE.url){
       av.classList.add('has-photo');

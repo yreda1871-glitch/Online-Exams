@@ -267,3 +267,133 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 else boot();
 
 })();
+
+/* ===== أول زيارة للرئيسية: تعتيم الشاشة وتنوير كارت أرقام الجلوس 5 ثوان ===== */
+(function(){
+'use strict';
+var KEY='seat_spotlight_v1';
+var shown=false, timer=null, nodes=null, onScroll=null;
+
+function seen(){ try{ return localStorage.getItem(KEY)==='1'; }catch(e){ return false; } }
+function mark(){ try{ localStorage.setItem(KEY,'1'); }catch(e){} }
+
+function cardEl(){
+  return document.querySelector('#homePage .seat-card') || document.querySelector('.seat-card');
+}
+function homeVisible(){
+  var h=document.getElementById('homePage');
+  if(!h) return false;
+  var r=h.getBoundingClientRect();
+  return r.height>10 && getComputedStyle(h).display!=='none';
+}
+
+function kill(){
+  if(timer){ clearTimeout(timer); timer=null; }
+  if(nodes){
+    var wrap=nodes.wrap;
+    wrap.style.opacity='0';
+    setTimeout(function(){ try{ wrap.remove(); }catch(e){} },320);
+    nodes=null;
+  }
+  if(onScroll){ window.removeEventListener('scroll',onScroll,true); onScroll=null; }
+}
+
+function build(){
+  var card=cardEl();
+  if(!card||!homeVisible()) return false;
+  var r=card.getBoundingClientRect();
+  if(r.width<40||r.height<20||r.top<0||r.top>window.innerHeight) return false;
+
+  var gap=10;
+  var wrap=document.createElement('div');
+  wrap.className='seat-spot';
+  wrap.setAttribute('aria-hidden','true');
+
+  function panel(x,y,w,h){
+    var d=document.createElement('div');
+    d.className='seat-spot-dim';
+    d.style.left=x+'px'; d.style.top=y+'px';
+    d.style.width=Math.max(0,w)+'px'; d.style.height=Math.max(0,h)+'px';
+    wrap.appendChild(d);
+  }
+  var VW=window.innerWidth, VH=window.innerHeight;
+  var x=Math.max(0,r.left-gap), y=Math.max(0,r.top-gap);
+  var w=Math.min(VW,r.right+gap)-x, h=Math.min(VH,r.bottom+gap)-y;
+  panel(0,0,VW,y);                       /* فوق */
+  panel(0,y+h,VW,VH-(y+h));              /* تحت */
+  panel(0,y,x,h);                        /* شمال */
+  panel(x+w,y,VW-(x+w),h);               /* يمين */
+
+  var ring=document.createElement('div');
+  ring.className='seat-spot-ring';
+  ring.style.left=x+'px'; ring.style.top=y+'px';
+  ring.style.width=w+'px'; ring.style.height=h+'px';
+  wrap.appendChild(ring);
+
+  var tip=document.createElement('div');
+  tip.className='seat-spot-tip';
+  tip.innerHTML='من هنا تكتب اسمك وتلاقي رقم مقعدك وكودك 🪑';
+  wrap.appendChild(tip);
+
+  document.body.appendChild(wrap);
+  /* ضع التلميح فوق الكارت لو فيه مساحة، وإلا تحته */
+  var tw=Math.min(330, VW-32);
+  tip.style.width=tw+'px';
+  tip.style.left=Math.max(12, Math.min(VW-tw-12, r.left + r.width/2 - tw/2))+'px';
+  var tipH=tip.offsetHeight||70;
+  if(r.top - tipH - 18 > 8){
+    tip.style.top=(r.top - tipH - 16)+'px';
+    tip.classList.add('below-fix','above');
+  }else{
+    tip.style.top=Math.min(VH-tipH-12, r.bottom+16)+'px';
+    tip.classList.add('below');
+  }
+
+  nodes={wrap:wrap, card:card};
+  requestAnimationFrame(function(){ wrap.style.opacity='1'; });
+
+  onScroll=function(){ kill(); };
+  window.addEventListener('scroll',onScroll,true);
+
+  return true;
+}
+
+function run(){
+  if(shown||seen()) return;
+  if(!build()) return;
+  shown=true;
+  mark();
+  timer=setTimeout(kill,5000);
+}
+
+function boot(){
+  var tries=0;
+  var iv=setInterval(function(){
+    tries++;
+    if(shown||seen()){ clearInterval(iv); return; }
+    if(homeVisible()){ run(); if(shown) clearInterval(iv); }
+    if(tries>40) clearInterval(iv);
+  },400);
+  document.addEventListener('click',function(){ if(nodes) kill(); },true);
+}
+
+function css(){
+  if(document.getElementById('seatSpotCss')) return;
+  var st=document.createElement('style');
+  st.id='seatSpotCss';
+  st.textContent=
+   '.seat-spot{position:fixed;inset:0;z-index:9000;opacity:0;transition:opacity .3s ease;pointer-events:none}'+
+   '.seat-spot-dim{position:fixed;background:rgba(6,12,24,.72);pointer-events:none}'+
+   '.seat-spot-ring{position:fixed;border-radius:20px;pointer-events:none;box-shadow:0 0 0 3px rgba(212,175,55,.95),0 0 0 9999px rgba(0,0,0,0),0 12px 40px rgba(212,175,55,.45);background:rgba(255,255,255,.04)}'+
+   '.seat-spot-tip{position:fixed;background:#ffffff;color:#0f2744;border-radius:16px;padding:12px 14px;font:800 14.5px/1.6 "Tajawal","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.35);pointer-events:none}'+
+   '.seat-spot-tip:after{content:"";position:absolute;left:50%;margin-left:-8px;width:0;height:0;border:8px solid transparent}'+
+   '.seat-spot-tip.above:after{bottom:-16px;border-top-color:#ffffff}'+
+   '.seat-spot-tip.below:after{top:-16px;border-bottom-color:#ffffff}';
+  (document.head||document.documentElement).appendChild(st);
+}
+
+function start(){ css(); boot(); }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start);
+else start();
+
+})();

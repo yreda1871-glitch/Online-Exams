@@ -171,11 +171,15 @@ function drawStar(ctx,cx,cy,r){
 }
 function drawDecor(ctx){
   ctx.save();
-  ctx.globalAlpha=0.13; ctx.fillStyle='#a8c9e8';
-  var base=300;
-  for(var i=0;i<3;i++){ var h=200-i*26; ctx.fillRect(6+i*66, base-h, 58, h); }
-  ctx.globalAlpha=0.09; ctx.fillStyle='#cfe3f7';
-  for(var r=0;r<6;r++) for(var c=0;c<8;c++){ ctx.fillRect(14+c*24, base-186+r*30, 12, 16); }
+  var bx=8, by=64, bw=310, bh=238;
+  var bg=ctx.createLinearGradient(bx,by,bx,by+bh);
+  bg.addColorStop(0,'rgba(214,232,248,.55)'); bg.addColorStop(1,'rgba(214,232,248,0)');
+  ctx.fillStyle=bg; ctx.fillRect(bx,by,bw,bh);
+  ctx.globalAlpha=0.30; ctx.fillStyle='#0d2440';
+  for(var r2=0;r2<5;r2++){ for(var c2=0;c2<7;c2++){ ctx.fillRect(bx+18+c2*40, by+26+r2*40, 22, 26); } }
+  ctx.globalAlpha=0.22; ctx.fillStyle='#eaf3fb';
+  for(var c3=0;c3<5;c3++){ ctx.fillRect(bx+10+c3*72, by+8, 10, bh-16); }
+  ctx.globalAlpha=0.18; ctx.fillStyle='#eaf3fb'; ctx.fillRect(bx, by+2, bw, 8);
   ctx.restore();
   ctx.save();
   ctx.strokeStyle='rgba(212,175,55,.50)'; ctx.lineWidth=11; ctx.lineCap='round';
@@ -384,6 +388,9 @@ function draw(data){
   var g=ctx.createLinearGradient(cx,cy,cx+CW,cy+cardH);
   g.addColorStop(0,'#102b4a'); g.addColorStop(.55,NAVY2); g.addColorStop(1,'#0b2138');
   rr(ctx,cx,cy,CW,cardH,40); ctx.fillStyle=g; ctx.fill();
+  var rg=ctx.createRadialGradient(cx+CW*0.5, cy+cardH*0.34, 40, cx+CW*0.5, cy+cardH*0.34, CW*0.78);
+  rg.addColorStop(0,'rgba(74,136,200,.30)'); rg.addColorStop(1,'rgba(74,136,200,0)');
+  rr(ctx,cx,cy,CW,cardH,40); ctx.fillStyle=rg; ctx.fill();
   ctx.restore();
   /* إطار ذهبي */
   rr(ctx,cx+2,cy+2,CW-4,cardH-4,38);
@@ -597,7 +604,17 @@ function css(){
    '.seat-save{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:13px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#d4af37,#b8901f);color:#12253d;font:900 15px/1 "Tajawal","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(212,175,55,.35)}'+
    '.seat-save:active{transform:translateY(1px)}'+
    '.seat-save:disabled{opacity:.75;cursor:default}'+
-   '.seat-save span{font-size:17px}';
+   '.seat-save span{font-size:17px}'+
+   '.seat-gold{background:radial-gradient(120% 80% at 50% 28%, #1e4a78 0%, #143253 46%, #0d2440 100%)!important;border:1px solid rgba(212,175,55,.55)!important}'+
+   '.seat-gold .seat-seat{background:linear-gradient(135deg,#f4e08a,#d4af37 55%,#b8901f)!important;border-radius:18px!important;padding:12px 16px!important;margin:0 0 12px!important;box-shadow:0 10px 26px rgba(212,175,55,.28)!important}'+
+   '.seat-gold .seat-seat small{color:#12253d!important;font-weight:800!important;opacity:.85}'+
+   '.seat-gold .seat-seat b{color:#12253d!important;font-weight:900!important}'+
+   '.seat-gold .seat-info>div{position:relative!important;padding-right:32px!important}'+
+   '.seat-gold .seat-info>div:before{content:"";position:absolute;right:6px;top:50%;transform:translateY(-50%);width:19px;height:19px;background-repeat:no-repeat;background-size:19px 19px}'+
+   '.seat-gold .seat-info>div:nth-child(1):before{background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23f0d878\' stroke-width=\'2\' stroke-linecap=\'round\'%3E%3Ccircle cx=\'12\' cy=\'8\' r=\'3.6\'/%3E%3Cpath d=\'M5 20c1.6-4.2 5-6 7-6s5.4 1.8 7 6\'/%3E%3C/svg%3E")}'+
+   '.seat-gold .seat-info>div:nth-child(2):before{background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23f0d878\' stroke-width=\'2\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M3 9l9-4 9 4-9 4z\'/%3E%3Cpath d=\'M7 11v5c0 2 10 2 10 0v-5\'/%3E%3C/svg%3E")}'+
+   '.seat-gold .seat-info>div:nth-child(3):before{background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23f0d878\' stroke-width=\'2\' stroke-linecap=\'round\'%3E%3Crect x=\'6\' y=\'3\' width=\'12\' height=\'18\' rx=\'2\'/%3E%3Cpath d=\'M9 8h6M9 12h6M9 16h4\'/%3E%3C/svg%3E")}'+
+   '.seat-gold .seat-info>div{border-color:rgba(212,175,55,.35)!important;background:rgba(255,255,255,.05)!important}';
   (document.head||document.documentElement).appendChild(st);
 }
 

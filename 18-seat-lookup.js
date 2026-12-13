@@ -101,8 +101,8 @@ function render(){
       (near.length?'<div class="seat-alt"><small>يمكن تقصد:</small>'+near.map(function(x){return '<button type="button" class="seat-pick" onclick="seatPick(\''+x.it.r[2]+'\')">'+esc(x.it.r[0])+'</button>';}).join('')+'</div>':'');
     return;
   }
-  if(res.length===1||res[0].s>=96){
-    box.innerHTML=detail(res[0].it.r)+(res.length>1?'<div class="seat-more"><small>'+(res.length-1)+' اسم تاني قريب من البحث:</small>'+res.slice(1,6).map(function(x){return '<button type="button" class="seat-pick" onclick="seatPick(\''+x.it.r[2]+'\')">'+esc(x.it.r[0])+' — مقعد '+esc(x.it.r[2])+'</button>';}).join('')+'</div>':'');
+  if(res.length===1){
+    box.innerHTML=detail(res[0].it.r)+'<div class="seat-more"><button type="button" class="seat-pick" onclick="seatClear()">بحث تاني</button></div>';
     return;
   }
   var shown=res.slice(0,12);

@@ -395,4 +395,4 @@
 })();
 
 /* أرقام الجلوس — تحميل الموديول اللي بيحط المربع مكان المساعد الذكي */
-(function(){try{if(document.querySelector('script[data-seat-lookup]'))return;var s=document.createElement('script');s.src='18-seat-lookup.js?v=1';s.async=false;s.setAttribute('data-seat-lookup','1');document.body.appendChild(s);}catch(e){}})();
+(function(){try{if(document.querySelector('script[data-seat-lookup]'))return;var s=document.createElement('script');s.src='18-seat-lookup.js?v=2';s.async=false;s.setAttribute('data-seat-lookup','1');document.body.appendChild(s);}catch(e){}})();

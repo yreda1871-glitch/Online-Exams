@@ -509,7 +509,7 @@ function save(canvas,d){
 
 
 /* ---------- الصورة الأساس: كارت الموك-أب نفسه، والنص الحي فوقه ---------- */
-var BASE_URL='card-base.jpg';
+var BASE_URL=(typeof window.__SEAT_BASE==='string'&&window.__SEAT_BASE.indexOf('data:image')===0)?window.__SEAT_BASE:'card-base.jpg';
 var BASE_IMG=null;
 var BASE_READY=(function(){
   try{

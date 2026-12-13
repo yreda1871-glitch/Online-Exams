@@ -395,4 +395,22 @@
 })();
 
 /* أرقام الجلوس — تحميل الموديول اللي بيحط المربع مكان المساعد الذكي */
-(function(){try{if(document.querySelector('script[data-seat-lookup]'))return;var s=document.createElement('script');s.src='18-seat-lookup.js?v=3';s.async=false;s.setAttribute('data-seat-lookup','1');document.body.appendChild(s);}catch(e){}})();
+(function(){try{if(document.querySelector('script[data-seat-lookup]'))return;var s=document.createElement('script');s.src='18-seat-lookup.js?v=4';s.async=false;s.setAttribute('data-seat-lookup','1');document.body.appendChild(s);}catch(e){}})();
+
+/* حفظ بطاقة رقم الجلوس كصورة — تحميل الموديول */
+(function(){try{if(document.querySelector('script[data-seat-save]'))return;var s=document.createElement('script');s.src='19-seat-card-save.js?v=1';s.async=false;s.setAttribute('data-seat-save','1');document.body.appendChild(s);}catch(e){}})();
+
+/* صفحة الدخول: الفرقة الافتراضية = الأولى */
+(function(){
+  'use strict';
+  function setYear(){
+    try{
+      var s=document.getElementById('regYear');
+      if(!s) return;
+      if(!s.value){ s.value='الأولى'; s.dispatchEvent(new Event('change',{bubbles:true})); }
+    }catch(e){}
+  }
+  setYear();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',setYear);
+  var n=0,t=setInterval(function(){ setYear(); if(++n>200) clearInterval(t); }, 1200);
+})();

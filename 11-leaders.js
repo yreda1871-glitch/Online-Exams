@@ -53,6 +53,10 @@ css.textContent=`
 .lb-row .pc b{display:block;font-size:16px;color:#0F172A}
 .lb-row .pc span{font-size:11px;color:#64748B}
 .lb-empty{background:#fff;border:1px dashed #CBD5E1;border-radius:16px;padding:18px;text-align:center;color:#64748B;font-weight:700}
+#leadersPage .leaderboard-sub{display:none!important}
+#leadersPage button[onclick*="triggerRoyalCardForWinner"]{display:none!important}
+.lb-countwrap{text-align:center;margin-bottom:10px}
+.lb-count{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font:800 12.5px Cairo,Tahoma,Arial,sans-serif}
 `;
 document.head.appendChild(css);
 function pct(x){return (x&&typeof x.__lbPct==='number')?x.__lbPct:Number((x&&x.average_percentage)||0)}
@@ -63,7 +67,7 @@ function build(data){
   const top=data.slice(0,3),rest=data.slice(3);
   const pod=(x,i)=>{const r=i+1;return '<div class="lb-p r'+r+(isMeRow(x)?' me':'')+'">'+(r===1?'<div class="crown">👑</div>':'')+'<div class="av">'+im(x)+'<span class="medal">'+r+'</span></div><div class="nm">'+esc(x.full_name)+'</div><div class="pc">'+pct(x).toFixed(1)+'%</div></div>'};
   const order=[1,0,2].filter(i=>top[i]);
-  let h='<div class="lb-hero"><div class="lb-podium">'+order.map(i=>pod(top[i],i)).join('')+'</div></div>';
+  let h='<div class="lb-hero"><div class="lb-countwrap"><span class="lb-count">'+data.length+' طالب</span></div><div class="lb-podium">'+order.map(i=>pod(top[i],i)).join('')+'</div></div>';
   if(rest.length)h+='<div class="lb-list">'+rest.map((x,i)=>{const r=i+4,p=Math.max(0,Math.min(100,pct(x)));return '<div class="lb-row'+(isMeRow(x)?' me':'')+'"><div class="rk">'+r+'</div>'+im(x)+'<div class="mid"><div class="nm">'+esc(x.full_name)+(isMeRow(x)?'<small>أنت</small>':'')+'</div><div class="lb-bar"><i style="width:'+p+'%"></i></div></div><div class="pc"><b>'+p.toFixed(1)+'%</b><span>'+(x.total_score??0)+' درجة</span></div></div>'}).join('')+'</div>';
   return h;
 }
@@ -91,14 +95,8 @@ function rankRows(rows){
 }
 function setCount(n){
   try{
-    const sub=document.querySelector('#leadersPage .leaderboard-sub');
-    if(!sub) return;
-    let base=sub.getAttribute('data-base');
-    if(!base){
-      base='ترتيب طلاب الفرقة الأولى حسب مجموع الدرجات';
-      sub.setAttribute('data-base',base);
-    }
-    sub.textContent=base+' — '+n+' طالب';
+    const chip=document.querySelector('#leaderList .lb-count');
+    if(chip) chip.textContent=n+' طالب';
   }catch(e){}
 }
 function stateMsg(box,text,withRetry){

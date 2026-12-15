@@ -67,15 +67,92 @@ function build(data){
   if(rest.length)h+='<div class="lb-list">'+rest.map((x,i)=>{const r=i+4,p=Math.max(0,Math.min(100,pct(x)));return '<div class="lb-row'+(isMeRow(x)?' me':'')+'"><div class="rk">'+r+'</div>'+im(x)+'<div class="mid"><div class="nm">'+esc(x.full_name)+(isMeRow(x)?'<small>أنت</small>':'')+'</div><div class="lb-bar"><i style="width:'+p+'%"></i></div></div><div class="pc"><b>'+p.toFixed(1)+'%</b><span>'+(x.total_score??0)+' درجة</span></div></div>'}).join('')+'</div>';
   return h;
 }
+/* ===== منطق البيانات: صف واحد لكل طالب + ترتيب بالنسبة ثم الدرجات ===== */
+function dedupeByName(data){
+  const map=new Map();
+  (data||[]).forEach(function(x){
+    if(!x) return;
+    const k=String(x.full_name||'').trim();
+    if(!k) return;
+    const cur=map.get(k);
+    if(!cur){ map.set(k,x); return; }
+    const ce=Number(cur.completed_exams||0), xe=Number(x.completed_exams||0);
+    if(xe>ce || (xe===ce && Number(x.average_percentage||0)>Number(cur.average_percentage||0))) map.set(k,x);
+  });
+  return Array.from(map.values());
+}
+function rankRows(rows){
+  return rows.sort(function(a,b){
+    const d=Number(b.average_percentage||0)-Number(a.average_percentage||0);
+    if(d) return d;
+    return Number(b.total_score||0)-Number(a.total_score||0);
+  });
+}
+function setCount(n){
+  try{
+    const sub=document.querySelector('#leadersPage .leaderboard-sub');
+    if(!sub) return;
+    let base=sub.getAttribute('data-base');
+    if(!base){
+      base=String(sub.textContent||'').replace(/\s*—\s*\d+\s*طالب(?:ًا|ا)?\s*$/,'').trim();
+      sub.setAttribute('data-base',base);
+    }
+    sub.textContent=base+' — '+n+' طالب';
+  }catch(e){}
+}
+function stateMsg(box,text,withRetry){
+  box.innerHTML='<div class="lb-empty">'+text+(withRetry?' <button type="button" class="btn small gold" style="margin-inline-start:8px" onclick="window.loadLeaderboard&&window.loadLeaderboard()">تحديث</button>':'')+'</div>';
+}
+/* الرسم الأصلي للوحة (كروت leader-card من صفحة الطالب نفسها) مع بياناتنا المرتّبة */
+async function renderWithAppCards(box,rows){
+  if(typeof APP_LOAD==='function'){
+    const origRpc=db.rpc.bind(db);
+    db.rpc=async function(name,params){
+      if(name==='get_student_leaderboard') return {data:rows,error:null};
+      return origRpc(name,params);
+    };
+    try{ await APP_LOAD(); }catch(e){}
+    finally{ db.rpc=origRpc; }
+    if(box.querySelector('.leader-card')) return true;
+  }
+  return false;
+}
 async function load(){
-  const box=document.getElementById('leaderList');if(!box)return;
-  box.classList.add('lb2');box.innerHTML='<div class="lb-empty">جارٍ تحميل المتفوقين...</div>';
-  const {data,error}=await db.rpc('get_student_leaderboard',{p_student_code:profile.student_code});
-  if(error){box.innerHTML='<div class="lb-empty">تعذر تحميل قائمة المتفوقين. جرّب التحديث.</div>';return}
-  if(!data||!data.length){box.innerHTML='<div class="lb-empty">لا توجد نتائج كافية لعرض الترتيب.</div>';return}
-  cachedLeaderboard=data;
-  box.innerHTML=build(data);
+  const box=document.getElementById('leaderList'); if(!box) return;
+  if(typeof profile==='undefined'||!profile||!profile.student_code){
+    stateMsg(box,'سجّل الدخول بحسابك لعرض لوحة المتفوقين.',false);
+    return;
+  }
+  box.innerHTML='<div class="lb-empty">جارٍ تحميل المتفوقين...</div>';
+  let done=false;
+  const guard=setTimeout(function(){
+    if(done) return; done=true;
+    stateMsg(box,'تعذر تحميل قائمة المتفوقين — التحميل أخد وقت أطول من المتوقع. جرّب التحديث.',true);
+  },12000);
+  let rows=[];
+  try{
+    const r=await db.rpc('get_student_leaderboard',{p_student_code:profile.student_code});
+    if(done) return;
+    clearTimeout(guard); done=true;
+    if(r && r.error){ stateMsg(box,'تعذر تحميل قائمة المتفوقين. جرّب التحديث.',true); return; }
+    rows=rankRows(dedupeByName(r&&r.data));
+  }catch(e){
+    if(done) return;
+    done=true; clearTimeout(guard);
+    stateMsg(box,'تعذر تحميل قائمة المتفوقين. جرّب التحديث.',true);
+    return;
+  }
+  if(!rows.length){
+    setCount(0);
+    stateMsg(box,'لا توجد نتائج كافية لعرض الترتيب لحد الآن.',false);
+    return;
+  }
+  cachedLeaderboard=rows;
+  setCount(rows.length);
+  const ok=await renderWithAppCards(box,rows);
+  if(!ok) box.innerHTML=build(rows);
 }
 window.__lbBuild=build;
-let n=0;const iv=setInterval(()=>{if(typeof loadLeaderboard==='function'&&typeof db!=='undefined'){window.loadLeaderboard=load;clearInterval(iv)}else if(++n>60)clearInterval(iv)},500);
+let APP_LOAD=null;
+let n=0;const iv=setInterval(()=>{if(typeof loadLeaderboard==='function'&&typeof db!=='undefined'){if(!APP_LOAD)APP_LOAD=window.loadLeaderboard;window.loadLeaderboard=load;clearInterval(iv)}else if(++n>60)clearInterval(iv)},500);
 })();

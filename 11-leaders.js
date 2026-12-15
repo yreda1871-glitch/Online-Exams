@@ -55,7 +55,7 @@ css.textContent=`
 .lb-empty{background:#fff;border:1px dashed #CBD5E1;border-radius:16px;padding:18px;text-align:center;color:#64748B;font-weight:700}
 `;
 document.head.appendChild(css);
-function pct(x){return Number(x.average_percentage||0)}
+function pct(x){return (x&&typeof x.__lbPct==='number')?x.__lbPct:Number((x&&x.average_percentage)||0)}
 function build(data){
   const img=x=>esc(avatarSrc(x.avatar_url)||(isMeRow(x)?myMascot():AVATAR_SQ[guessGender(x.full_name)]));
   const fb=(typeof fallbackAvatar!=='undefined')?fallbackAvatar:'';
@@ -149,6 +149,12 @@ async function load(){
     stateMsg(box,'لا توجد نتائج كافية لعرض الترتيب لحد الآن.',false);
     return;
   }
+  /* نسبة اللوحة = درجات الطالب ÷ أعلى درجات × 100 (لوحة المتفوقين بس) */
+  const maxScore=rows.reduce(function(m,x){const v=Number(x.total_score||0);return v>m?v:m},0);
+  rows.forEach(function(x){
+    const v=Number(x.total_score||0);
+    x.__lbPct = maxScore>0 ? Math.round((v/maxScore)*1000)/10 : 0;
+  });
   cachedLeaderboard=rows;
   setCount(rows.length);
   box.innerHTML=build(rows);

@@ -71,6 +71,10 @@ function build(data){
   if(rest.length)h+='<div class="lb-list">'+rest.map((x,i)=>{const r=i+4,p=Math.max(0,Math.min(100,pct(x)));return '<div class="lb-row'+(isMeRow(x)?' me':'')+'"><div class="rk">'+r+'</div>'+im(x)+'<div class="mid"><div class="nm">'+esc(x.full_name)+(isMeRow(x)?'<small>أنت</small>':'')+'</div><div class="lb-bar"><i style="width:'+p+'%"></i></div></div><div class="pc"><b>'+p.toFixed(1)+'%</b><span>'+(x.total_score??0)+' درجة</span></div></div>'}).join('')+'</div>';
   return h;
 }
+/* ===== استبعاد حسابات الاختبار من اللوحة ===== */
+var TEST_NAME_RE=/(تجريبي|اختبار|تصحيح|ZZ\s*TEST|\bTEST\b|\btest\b)/i;
+function isTestName(n){return TEST_NAME_RE.test(String(n||''));}
+
 /* ===== منطق البيانات: صف واحد لكل طالب + ترتيب بالنسبة ثم الدرجات ===== */
 function dedupeByName(data){
   const map=new Map();
@@ -135,7 +139,7 @@ async function load(){
     if(done) return;
     clearTimeout(guard); done=true;
     if(r && r.error){ stateMsg(box,'تعذر تحميل قائمة المتفوقين. جرّب التحديث.',true); return; }
-    rows=rankRows(dedupeByName(r&&r.data));
+    rows=rankRows(dedupeByName((r&&r.data||[]).filter(function(x){return !isTestName(x&&x.full_name);})));
   }catch(e){
     if(done) return;
     done=true; clearTimeout(guard);

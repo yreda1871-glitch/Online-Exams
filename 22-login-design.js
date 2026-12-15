@@ -64,7 +64,8 @@ body:has(#authView:not(.hidden))::before{
  #authView .field input,#authView .field select{padding:11px 10px;font-size:13px;border-radius:11px}
  #authView .field.has-ico input{padding-left:28px}
  #authView .field.has-ico::after{left:8px;bottom:10px;font-size:13px}
- #authView .grid2{gap:6px}
+ #authView .grid2{grid-template-columns:1.05fr .95fr;gap:6px}
+ #authView .grid2 select{padding:11px 6px;font-size:12px}
  #authView .btn{padding:13px 10px;font-size:16px;border-radius:13px;margin-top:2px}
  #authView .authseat{padding:10px 10px;margin:0 0 9px;border-radius:13px;gap:7px}
  #authView .authseat .as-ico{font-size:16px}

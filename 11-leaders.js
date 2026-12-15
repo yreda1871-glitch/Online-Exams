@@ -82,10 +82,11 @@ function dedupeByName(data){
   return Array.from(map.values());
 }
 function rankRows(rows){
+  /* الترتيب بالدرجات تنازليًا، والنسبة كـtiebreak */
   return rows.sort(function(a,b){
-    const d=Number(b.average_percentage||0)-Number(a.average_percentage||0);
+    const d=Number(b.total_score||0)-Number(a.total_score||0);
     if(d) return d;
-    return Number(b.total_score||0)-Number(a.total_score||0);
+    return Number(b.average_percentage||0)-Number(a.average_percentage||0);
   });
 }
 function setCount(n){

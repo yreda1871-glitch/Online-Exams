@@ -51,22 +51,22 @@ body:has(#authView:not(.hidden))::before{
 #authView .field.has-ico input{padding-left:36px}
 #authView .field.has-ico::after{content:"👤";position:absolute;left:12px;bottom:12px;font-size:15px;opacity:.5;pointer-events:none;line-height:1}
 @media (max-width:480px){
-  #authView.auth{width:80%;max-width:400px;margin:10px auto 16px;padding:16px 14px 16px;border-radius:22px}
+  #authView.auth{width:80%;max-width:400px;margin:6px auto 14px;padding:14px 14px 12px;border-radius:22px}
   #authView .authhead{margin-bottom:2px}
   #authView .authlogo{width:70px;height:70px;border-radius:20px;margin:0 auto 8px}
   #authView .authlogo img{width:58px;height:58px;border-radius:15px}
   #authView h2{font-size:19px;margin:0 0 2px}
   #authView p.muted{font-size:12px;line-height:1.5;margin:0 0 9px}
-  #authView .tabs{padding:4px;margin-bottom:11px;border-radius:14px}
+  #authView .tabs{padding:4px;margin-bottom:10px;border-radius:14px}
   #authView .tabs button{padding:9px 6px;font-size:14px;border-radius:11px}
-  #authView .field{margin-bottom:9px}
+  #authView .field{margin-bottom:8px}
   #authView .field label{font-size:12px;margin-bottom:4px}
   #authView .field input,#authView .field select{padding:10px 12px;font-size:14px;border-radius:12px}
   #authView .field.has-ico input{padding-left:34px}
   #authView .field.has-ico::after{bottom:11px}
   #authView .grid2{grid-template-columns:1fr 1fr;gap:8px}
   #authView .btn{padding:12px 14px;font-size:16px;border-radius:14px;margin-top:2px}
-  #authView .authseat{padding:9px 12px;margin:0 0 11px;border-radius:14px;gap:9px}
+  #authView .authseat{padding:9px 12px;margin:0 0 10px;border-radius:14px;gap:9px}
   #authView .authseat .as-ico{font-size:18px}
   #authView .authseat .as-title{font-size:14.5px;margin-bottom:2px}
   #authView .authseat .as-sub{font-size:11px;line-height:1.4}

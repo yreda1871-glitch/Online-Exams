@@ -16,7 +16,7 @@ body:has(#authView:not(.hidden))::before{
 }
 #authView.auth{
   position:relative;z-index:1;
-  max-width:400px;margin:22px auto 30px;padding:24px 20px 22px;
+  width:80%;max-width:400px;margin:22px auto 30px;padding:24px 18px 22px;
   background:#fff;border-radius:26px;
   box-shadow:0 18px 44px rgba(9,26,58,.22),0 2px 8px rgba(9,26,58,.10);
   border:1px solid rgba(15,39,74,.06);
@@ -40,9 +40,15 @@ body:has(#authView:not(.hidden))::before{
 #authView .btn{width:100%;border:0;border-radius:16px;padding:15px 16px;font:900 17px Cairo,Tahoma,Arial,sans-serif;color:#fff;
   background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 10px 22px rgba(37,99,235,.32);cursor:pointer;margin-top:4px}
 #authView .btn:active{transform:translateY(1px)}
+#authView .authseat{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;background:#fff;border:1.5px solid #e2e8f0;border-radius:16px;padding:14px 14px;margin:0 0 18px;text-align:right;cursor:pointer;box-shadow:0 2px 8px rgba(15,39,74,.05)}
+#authView .authseat:active{transform:translateY(1px)}
+#authView .authseat .as-ico{flex:0 0 auto;font-size:22px;line-height:1}
+#authView .authseat .as-txt{flex:1;min-width:0}
+#authView .authseat .as-title{display:block;font:900 16px Cairo,Tahoma,Arial,sans-serif;color:#0f8a5f;margin-bottom:3px}
+#authView .authseat .as-sub{display:block;font:600 12.5px Cairo,Tahoma,Arial,sans-serif;color:#64748b;line-height:1.5}
 #authView .code-reveal{border-radius:14px}
 @media (max-width:480px){
-  #authView.auth{width:calc(100% - 56px);max-width:340px;margin:14px auto 22px;padding:18px 14px 16px;border-radius:22px}
+  #authView.auth{width:80%;max-width:400px;margin:16px auto 22px;padding:20px 15px 18px;border-radius:24px}
   #authView .grid2{grid-template-columns:1fr 1fr;gap:8px}
   #authView .authlogo{width:88px;height:88px}
   #authView .authlogo img{width:72px;height:72px}
@@ -50,4 +56,39 @@ body:has(#authView:not(.hidden))::before{
 }
 `;
 document.head.appendChild(st);
+
+/* بوكس «أرقام الجلوس» بين التابات وحقل الاسم — بيفتح بحث المقاعد الموجود أصلاً */
+function seatBox(){
+  var tabs=document.getElementById('authTabs');
+  var form=document.getElementById('registerForm');
+  if(!tabs||!form) return;
+  var host=form.parentNode;
+  var old=document.getElementById('authSeatBox');
+  if(old&&old.nextElementSibling===form) return;
+  if(old) old.remove();
+  var b=document.createElement('button');
+  b.type='button'; b.id='authSeatBox'; b.className='authseat';
+  b.innerHTML='<span class="as-ico">🪑</span><span class="as-txt"><span class="as-title">أرقام الجلوس</span><span class="as-sub">اكتب اسمك ولقيك رقم مقعدك — اختار ممتاز حساب</span></span>';
+  b.addEventListener('click',function(ev){
+    ev.preventDefault();
+    try{
+      if(typeof window.seatOpen==='function'){ window.seatOpen(); return; }
+      var card=document.querySelector('button.seat-card');
+      if(card){ card.click(); return; }
+      var modal=document.getElementById('seatModal');
+      if(modal) modal.classList.remove('hidden');
+    }catch(e){}
+  });
+  host.insertBefore(b, form);
+}
+function labelBtn(){
+  var b=document.getElementById('registerBtn');
+  if(b && b.dataset.mt!=='1'){ b.dataset.mt='1'; b.innerHTML='متابعة <span aria-hidden="true" style="font-size:19px;line-height:1">→</span>'; }
+}
+function apply(){
+  try{ seatBox(); labelBtn(); }catch(e){}
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', apply);
+apply();
+setInterval(apply, 1200);
 })();

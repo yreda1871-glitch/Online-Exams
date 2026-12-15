@@ -16,7 +16,7 @@ body:has(#authView:not(.hidden))::before{
 }
 #authView.auth{
   position:relative;z-index:1;
-  max-width:480px;margin:18px auto 28px;padding:26px 20px 22px;
+  max-width:400px;margin:22px auto 30px;padding:24px 20px 22px;
   background:#fff;border-radius:26px;
   box-shadow:0 18px 44px rgba(9,26,58,.22),0 2px 8px rgba(9,26,58,.10);
   border:1px solid rgba(15,39,74,.06);
@@ -41,8 +41,8 @@ body:has(#authView:not(.hidden))::before{
   background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 10px 22px rgba(37,99,235,.32);cursor:pointer;margin-top:4px}
 #authView .btn:active{transform:translateY(1px)}
 #authView .code-reveal{border-radius:14px}
-@media (max-width:430px){
-  #authView.auth{margin:10px 10px 18px;padding:20px 14px 18px;border-radius:22px}
+@media (max-width:480px){
+  #authView.auth{width:calc(100% - 56px);max-width:340px;margin:14px auto 22px;padding:18px 14px 16px;border-radius:22px}
   #authView .grid2{grid-template-columns:1fr 1fr;gap:8px}
   #authView .authlogo{width:88px;height:88px}
   #authView .authlogo img{width:72px;height:72px}

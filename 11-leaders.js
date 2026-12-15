@@ -123,6 +123,7 @@ async function load(){
     stateMsg(box,'سجّل الدخول بحسابك لعرض لوحة المتفوقين.',false);
     return;
   }
+  box.classList.add('lb2');
   box.innerHTML='<div class="lb-empty">جارٍ تحميل المتفوقين...</div>';
   let done=false;
   const guard=setTimeout(function(){
@@ -149,8 +150,7 @@ async function load(){
   }
   cachedLeaderboard=rows;
   setCount(rows.length);
-  const ok=await renderWithAppCards(box,rows);
-  if(!ok) box.innerHTML=build(rows);
+  box.innerHTML=build(rows);
 }
 window.__lbBuild=build;
 let APP_LOAD=null;

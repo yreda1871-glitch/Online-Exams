@@ -95,7 +95,7 @@ function setCount(n){
     if(!sub) return;
     let base=sub.getAttribute('data-base');
     if(!base){
-      base=String(sub.textContent||'').replace(/\s*—\s*\d+\s*طالب(?:ًا|ا)?\s*$/,'').trim();
+      base='ترتيب طلاب الفرقة الأولى حسب مجموع الدرجات';
       sub.setAttribute('data-base',base);
     }
     sub.textContent=base+' — '+n+' طالب';

@@ -73,8 +73,29 @@ function nameIcon(){
   var n=document.getElementById('regName');
   if(n&&n.parentNode&&!n.parentNode.classList.contains('has-ico')) n.parentNode.classList.add('has-ico');
 }
+var _ccKey=null;
+function centerCard(){
+  var av=document.getElementById('authView');
+  if(!av||av.classList.contains('hidden')) return;
+  var hdr=document.querySelector('header.top')||document.querySelector('header');
+  var ftr=document.querySelector('footer.site-footer')||document.querySelector('footer');
+  if(!hdr||!ftr) return;
+  av.style.marginTop=''; av.style.marginBottom='';
+  var hb=hdr.getBoundingClientRect().bottom;
+  var ch=av.getBoundingClientRect().height;
+  var fh=ftr.getBoundingClientRect().height;
+  var vh=window.innerHeight;
+  var key=Math.round(hb)+':'+Math.round(ch)+':'+Math.round(fh)+':'+vh;
+  if(_ccKey===key) return;
+  _ccKey=key;
+  var avail=vh-hb-ch-fh-2;
+  if(avail<16){ av.style.marginTop='8px'; av.style.marginBottom='12px'; return; }
+  var mt=Math.floor(avail/2), mb=avail-mt;
+  av.style.marginTop=mt+'px';
+  av.style.marginBottom=mb+'px';
+}
 function apply(){
-  try{ labelBtn(); nameIcon(); }catch(e){}
+  try{ labelBtn(); nameIcon(); centerCard(); }catch(e){}
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', apply);
 apply();

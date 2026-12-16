@@ -40,12 +40,6 @@ body:has(#authView:not(.hidden))::before{
 #authView .btn{width:100%;border:0;border-radius:16px;padding:15px 16px;font:900 17px Cairo,Tahoma,Arial,sans-serif;color:#fff;
   background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 10px 22px rgba(37,99,235,.32);cursor:pointer;margin-top:4px}
 #authView .btn:active{transform:translateY(1px)}
-#authView .authseat{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;background:#fff;border:1.5px solid #e2e8f0;border-radius:16px;padding:14px 14px;margin:0 0 18px;text-align:right;cursor:pointer;box-shadow:0 2px 8px rgba(15,39,74,.05)}
-#authView .authseat:active{transform:translateY(1px)}
-#authView .authseat .as-ico{flex:0 0 auto;font-size:22px;line-height:1}
-#authView .authseat .as-txt{flex:1;min-width:0}
-#authView .authseat .as-title{display:block;font:900 16px Cairo,Tahoma,Arial,sans-serif;color:#0f8a5f;margin-bottom:3px}
-#authView .authseat .as-sub{display:block;font:600 12.5px Cairo,Tahoma,Arial,sans-serif;color:#64748b;line-height:1.5}
 #authView .code-reveal{border-radius:14px}
 #authView .field.has-ico{position:relative}
 #authView .field.has-ico input{padding-left:36px}
@@ -55,50 +49,22 @@ body:has(#authView:not(.hidden))::before{
  #authView .authhead{margin-bottom:1px}
  #authView .authlogo{width:70px;height:70px;border-radius:17px;margin:0 auto 6px}
  #authView .authlogo img{width:58px;height:58px;border-radius:13px}
- #authView h2{font-size:19px;margin:0 0 2px}
- #authView p.muted{font-size:11px;line-height:1.4;margin:0 0 8px}
+ #authView h2{font-size:17px;margin:0 0 2px}
+ #authView p.muted{font-size:10px;line-height:1.35;margin:0 0 7px}
  #authView .tabs{padding:3px;margin-bottom:9px;border-radius:12px;gap:5px}
- #authView .tabs button{padding:9px 3px;font-size:13px;border-radius:10px}
- #authView .field{margin-bottom:9px}
- #authView .field label{font-size:10.5px;margin-bottom:3px}
- #authView .field input,#authView .field select{padding:10px 8px;font-size:13px;border-radius:10px}
+ #authView .tabs button{padding:8px 3px;font-size:12px;border-radius:10px}
+ #authView .field{margin-bottom:8px}
+ #authView .field label{font-size:9.5px;margin-bottom:2px}
+ #authView .field input,#authView .field select{padding:9px 8px;font-size:12px;border-radius:10px}
  #authView .field.has-ico input{padding-left:26px}
  #authView .field.has-ico::after{left:7px;bottom:10px;font-size:12px}
  #authView .grid2{gap:5px;grid-template-columns:1.05fr .95fr}
- #authView .grid2 select{padding:9px 5px;font-size:11.5px}
- #authView .btn{padding:11px 8px;font-size:15px;border-radius:12px;margin-top:2px}
- #authView .authseat{padding:9px 9px;margin:0 0 8px;border-radius:11px;gap:6px}
- #authView .authseat .as-ico{font-size:15px}
- #authView .authseat .as-title{font-size:13px;margin-bottom:1px}
- #authView .authseat .as-sub{font-size:9.5px;line-height:1.3}
+ #authView .grid2 select{padding:9px 5px;font-size:11px}
+ #authView .btn{padding:10px 8px;font-size:13.5px;border-radius:12px;margin-top:2px}
 }
 `;
 document.head.appendChild(st);
 
-/* بوكس «أرقام الجلوس» بين التابات وحقل الاسم — بيفتح بحث المقاعد الموجود أصلاً */
-function seatBox(){
-  var tabs=document.getElementById('authTabs');
-  var form=document.getElementById('registerForm');
-  if(!tabs||!form) return;
-  var host=form.parentNode;
-  var old=document.getElementById('authSeatBox');
-  if(old&&old.nextElementSibling===form) return;
-  if(old) old.remove();
-  var b=document.createElement('button');
-  b.type='button'; b.id='authSeatBox'; b.className='authseat';
-  b.innerHTML='<span class="as-ico">🪑</span><span class="as-txt"><span class="as-title">أرقام الجلوس</span><span class="as-sub">اكتب اسمك ولقيك رقم مقعدك — اختار ممتاز حساب</span></span>';
-  b.addEventListener('click',function(ev){
-    ev.preventDefault();
-    try{
-      if(typeof window.seatOpen==='function'){ window.seatOpen(); return; }
-      var card=document.querySelector('button.seat-card');
-      if(card){ card.click(); return; }
-      var modal=document.getElementById('seatModal');
-      if(modal) modal.classList.remove('hidden');
-    }catch(e){}
-  });
-  host.insertBefore(b, form);
-}
 function labelBtn(){
   var b=document.getElementById('registerBtn');
   if(b && b.dataset.mt!=='1'){ b.dataset.mt='1'; b.innerHTML='متابعة <span aria-hidden="true" style="font-size:19px;line-height:1">→</span>'; }
@@ -108,7 +74,7 @@ function nameIcon(){
   if(n&&n.parentNode&&!n.parentNode.classList.contains('has-ico')) n.parentNode.classList.add('has-ico');
 }
 function apply(){
-  try{ seatBox(); labelBtn(); nameIcon(); }catch(e){}
+  try{ labelBtn(); nameIcon(); }catch(e){}
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', apply);
 apply();

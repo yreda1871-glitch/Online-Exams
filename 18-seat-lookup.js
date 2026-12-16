@@ -84,7 +84,7 @@ function placeFor(seat){
 }
 function detail(r){
   return '<div class="seat-detail">'+
-    '<div class="seat-seat"><small>رقم المقعد</small><b>'+esc(r[2])+'</b></div>'+(placeFor(r[2])?'<div class="seat-place-row"><span>المكان</span><b>'+esc(placeFor(r[2]))+'</b></div>':'')+
+    '<div class="seat-seat"><small>رقم المقعد</small><b>'+esc(r[2])+'</b></div>'+(placeFor(r[2])?'<div class="seat-place-row" style="display:flex !important;align-items:center;justify-content:center;gap:8px;background:linear-gradient(115deg,#065F46,#059669);color:#fff;border-radius:12px;padding:8px 12px;margin:-6px 0 12px;font-weight:900"><span style="font-size:11.5px;opacity:.92">المكان</span><b style="font-size:15px">'+esc(placeFor(r[2]))+'</b></div>':'')+
     '<div class="seat-who"><small>الاسم</small><b>'+esc(r[0])+'</b></div>'+
     '<div class="seat-info">'+
       '<div><small>الكود</small><b>'+esc(r[1])+'</b></div>'+

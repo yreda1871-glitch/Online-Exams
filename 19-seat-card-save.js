@@ -334,6 +334,8 @@ function buildOps(data){
   ops.push({t:'text',s:'رقم المقعد',y:y+26,px:25,w:'700',c:'rgba(255,255,255,.62)',align:'center',x:W/2});
   y+=26+16+seatPx;
   ops.push({t:'text',s:seatTxt,y:y,px:seatPx,w:'800',c:'#ffffff',align:'center',x:W/2});
+  var __pl=(window.__examPlaceFor?window.__examPlaceFor(seatTxt):'');
+  if(__pl){ y+=34; ops.push({t:'text',s:'المكان: '+__pl,y:y,px:26,w:'800',c:'#f0d878',align:'center',x:W/2}); }
   y+=44;
 
   ops.push({t:'line',y:y});

@@ -395,7 +395,7 @@
 })();
 
 /* أرقام الجلوس — تحميل الموديول اللي بيحط المربع مكان المساعد الذكي */
-(function(){try{if(document.querySelector('script[data-seat-lookup]'))return;var s=document.createElement('script');s.src='18-seat-lookup.js?v=8';s.async=false;s.setAttribute('data-seat-lookup','1');document.body.appendChild(s);}catch(e){}})();
+(function(){try{if(document.querySelector('script[data-seat-lookup]'))return;var s=document.createElement('script');s.src='18-seat-lookup.js?v=9';s.async=false;s.setAttribute('data-seat-lookup','1');document.body.appendChild(s);}catch(e){}})();
 
 /* حفظ بطاقة رقم الجلوس كصورة — تحميل الموديول */
 (function(){try{if(document.querySelector('script[data-login-design]'))return;var s=document.createElement('script');s.src='22-login-design.js?v=13';s.async=false;s.setAttribute('data-login-design','1');document.body.appendChild(s);}catch(e){}})();

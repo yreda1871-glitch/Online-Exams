@@ -80,7 +80,6 @@ function centerCard(){
   var hdr=document.querySelector('header.top')||document.querySelector('header');
   var ftr=document.querySelector('footer.site-footer')||document.querySelector('footer');
   if(!hdr||!ftr) return;
-  av.style.marginTop=''; av.style.marginBottom='';
   var hb=hdr.getBoundingClientRect().bottom;
   var ch=av.getBoundingClientRect().height;
   var fh=ftr.getBoundingClientRect().height;

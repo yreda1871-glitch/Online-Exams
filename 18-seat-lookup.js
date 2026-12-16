@@ -84,7 +84,7 @@ function placeFor(seat){
 }
 function detail(r){
   return '<div class="seat-detail">'+
-    '<div class="seat-seat"><small>رقم المقعد</small><b>'+esc(r[2])+'</b>'+(placeFor(r[2])?'<span class="seat-place"><small>المكان</small><b>'+esc(placeFor(r[2]))+'</b></span>':'')+'</div>'+
+    '<div class="seat-seat"><small>رقم المقعد</small><b>'+esc(r[2])+'</b></div>'+(placeFor(r[2])?'<div class="seat-place-row"><span>المكان</span><b>'+esc(placeFor(r[2]))+'</b></div>':'')+
     '<div class="seat-who"><small>الاسم</small><b>'+esc(r[0])+'</b></div>'+
     '<div class="seat-info">'+
       '<div><small>الكود</small><b>'+esc(r[1])+'</b></div>'+
@@ -188,7 +188,7 @@ function build(){
    '.seat-pick:hover{border-color:#059669}',
    '.seat-detail{background:#fff;border:1px solid #D1FAE5;border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(5,150,105,.10)}',
    '.seat-seat{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(115deg,#065F46,#059669);color:#fff;border-radius:14px;padding:12px 15px;margin-bottom:12px}',
-   '.seat-seat small{font-size:12px;opacity:.9}.seat-seat b{font-size:30px;letter-spacing:1px}.seat-seat .seat-place{display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:rgba(255,255,255,.16);border-radius:10px;padding:5px 10px;max-width:60%}.seat-seat .seat-place small{font-size:10.5px;opacity:.9}.seat-seat .seat-place b{font-size:13px;letter-spacing:0;line-height:1.35}',
+   '.seat-seat small{font-size:12px;opacity:.9}.seat-seat b{font-size:30px;letter-spacing:1px}.seat-place-row{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(115deg,#065F46,#059669);color:#fff;border-radius:12px;padding:8px 12px;margin:-6px 0 12px;font-weight:900}.seat-place-row span{font-size:11.5px;opacity:.92}.seat-place-row b{font-size:15px;letter-spacing:.3px}.seat-seat .seat-place small{font-size:10.5px;opacity:.9}.seat-seat .seat-place b{font-size:13px;letter-spacing:0;line-height:1.35}',
    '.seat-who small,.seat-info small{display:block;color:#64748B;font-size:11.5px;margin-bottom:2px}',
    '.seat-who b{font-size:16px;color:#0F172A;line-height:1.7}',
    '.seat-info{margin-top:12px;display:grid;gap:9px}',

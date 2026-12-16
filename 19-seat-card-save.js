@@ -527,11 +527,16 @@ var BASE_READY=(function(){
 function drawBase(data){
   var b=BASE_IMG;
   var MW=1041, MH=1510;
-  var H=Math.round(W*MH/MW);
+  var SPLIT=780, SH=38, EXTRA=96;
+  var k=W/MW;
+  var H=Math.round(W*(MH+EXTRA)/MW);
   var c=document.createElement('canvas'); c.width=W; c.height=H;
   var ctx=c.getContext('2d');
-  ctx.drawImage(b,0,0,W,H);
-  var k=W/MW;
+  var topH=Math.round(SPLIT*k), gapH=Math.round(EXTRA*k);
+  ctx.drawImage(b,0,0,MW,SPLIT,0,0,W,topH);
+  ctx.drawImage(b,0,SPLIT,MW,SH,0,topH,W,gapH);
+  ctx.drawImage(b,0,SPLIT,MW,MH-SPLIT,0,topH+gapH,W,Math.round((MH-SPLIT)*k));
+  var dy=EXTRA;
   ctx.direction='rtl'; ctx.textBaseline='alphabetic';
 
   /* أفاتار الولد/البنت جوه الحلقة الذهبية */
@@ -556,10 +561,10 @@ function drawBase(data){
   ctx.textAlign='center';
   ctx.fillText(seat, 522*k, 736*k);
 
+  /* خانة المكان: اسم الخانة + أيقونة على اليمين والقيمة تحتها، زي الكود والبرنامج */
   var __pl=(window.__examPlaceFor?window.__examPlaceFor(seat):'');
   if(__pl){
-    /* أيقونة ذهبية صغيرة (دبوس مكان) على نفس نمط أيقونات الخانات */
-    var __ic=914*k, __iy=800*k, __is=30*k;
+    var __ic=914*k, __iy=806*k, __is=30*k;
     ctx.save();
     ctx.fillStyle='#e8c766';
     rr(ctx,__ic-__is/2,__iy-__is/2,__is,__is,__is*0.28); ctx.fill();
@@ -567,38 +572,35 @@ function drawBase(data){
     ctx.beginPath(); ctx.arc(__ic,__iy-__is*0.10,__is*0.17,0,Math.PI*2); ctx.fill();
     ctx.beginPath(); ctx.moveTo(__ic-__is*0.17,__iy+__is*0.01); ctx.lineTo(__ic,__iy+__is*0.30); ctx.lineTo(__ic+__is*0.17,__iy+__is*0.01); ctx.closePath(); ctx.fill();
     ctx.restore();
-    /* اسم الخانة على اليمين زي باقي الخانات */
     ctx.textAlign='right'; ctx.textBaseline='alphabetic';
     ctx.fillStyle='rgba(255,255,255,.62)';
-    var __lbPx=22*k; setFont(ctx,'600',__lbPx);
-    ctx.fillText('المكان', 874*k, 810*k);
-    var __lbW=ctx.measureText('المكان').width;
-    var __maxW=874*k-__lbW-24*k-64*k;
-    var __vPx=fitPx(ctx,__pl,__maxW,29*k,17*k,'700');
+    setFont(ctx,'600',23*k);
+    ctx.fillText('المكان', 874*k, 814*k);
+    var __vPx=fitPx(ctx,__pl,620*k,34*k,20*k,'700');
     setFont(ctx,'700',__vPx); ctx.fillStyle='#ffffff';
-    ctx.fillText(__pl, 874*k-__lbW-20*k, 810*k);
+    ctx.fillText(__pl, 864*k, 856*k);
   }
 
   ctx.textAlign='right'; ctx.fillStyle='#ffffff';
   setFont(ctx,'700',34*k);
-  ctx.fillText(data.code||'—', 864*k, 890*k);
+  ctx.fillText(data.code||'—', 864*k, (890+dy)*k);
 
   setFont(ctx,'700',31*k);
   var prog=wrapLines(ctx,data.program||'—',620*k);
   for(var i=0;i<Math.min(prog.length,2);i++){
-    ctx.fillText(prog[i], 846*k, (1004+i*34)*k);
+    ctx.fillText(prog[i], 846*k, (1004+dy+i*34)*k);
   }
 
   setFont(ctx,'700',33*k);
-  ctx.fillText(data.status||'—', 838*k, 1108*k);
+  ctx.fillText(data.status||'—', 838*k, (1108+dy)*k);
 
   ctx.textAlign='left'; ctx.fillStyle='#f4d977';
   setFont(ctx,'800',74*k);
-  ctx.fillText((data.pct||0)+'%', 136*k, 1238*k);
+  ctx.fillText((data.pct||0)+'%', 136*k, (1238+dy)*k);
 
   ctx.textAlign='right'; ctx.fillStyle='#ffffff';
   setFont(ctx,'800',34*k);
-  ctx.fillText(data.grade||'', 858*k, 1244*k);
+  ctx.fillText(data.grade||'', 858*k, (1244+dy)*k);
   return c;
 }
 

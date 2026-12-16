@@ -188,7 +188,7 @@ function build(){
    '.seat-pick:hover{border-color:#059669}',
    '.seat-detail{background:#fff;border:1px solid #D1FAE5;border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(5,150,105,.10)}',
    '.seat-seat{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(115deg,#065F46,#059669);color:#fff;border-radius:14px;padding:12px 15px;margin-bottom:12px}',
-   '.seat-seat small{font-size:12px;opacity:.9}.seat-seat b{font-size:30px;letter-spacing:1px}.seat-place-row{display:flex!important;align-items:center;justify-content:center;gap:8px;background:linear-gradient(115deg,#065F46,#059669);color:#fff;border-radius:12px;padding:8px 12px;margin:-6px 0 12px;font-weight:900}.seat-place-row span{font-size:11.5px;opacity:.92}.seat-place-row b{font-size:15px;letter-spacing:.3px}.seat-seat .seat-place small{font-size:10.5px;opacity:.9}.seat-seat .seat-place b{font-size:13px;letter-spacing:0;line-height:1.35}',
+   '.seat-seat small{font-size:12px;opacity:.9}.seat-seat b{font-size:30px;letter-spacing:1px}.seat-detail.seat-img .seat-place-row{display:none!important}.seat-place-row{display:flex!important;align-items:center;justify-content:center;gap:8px;background:linear-gradient(115deg,#065F46,#059669);color:#fff;border-radius:12px;padding:8px 12px;margin:-6px 0 12px;font-weight:900}.seat-place-row span{font-size:11.5px;opacity:.92}.seat-place-row b{font-size:15px;letter-spacing:.3px}.seat-seat .seat-place small{font-size:10.5px;opacity:.9}.seat-seat .seat-place b{font-size:13px;letter-spacing:0;line-height:1.35}',
    '.seat-who small,.seat-info small{display:block;color:#64748B;font-size:11.5px;margin-bottom:2px}',
    '.seat-who b{font-size:16px;color:#0F172A;line-height:1.7}',
    '.seat-info{margin-top:12px;display:grid;gap:9px}',
@@ -222,7 +222,7 @@ function build(){
   inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();render();}});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')seatClose();});
   window.seatOpen=seatOpen;window.seatClose=seatClose;window.seatPick=seatPick;window.seatClear=seatClear;
-  window.__SEAT_ROWS=ROWS;
+  window.__SEAT_ROWS=ROWS;window.__examPlaceFor=placeFor;
 
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);

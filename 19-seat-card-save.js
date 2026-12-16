@@ -555,6 +555,15 @@ function drawBase(data){
   ctx.fillStyle='#ffffff';
   ctx.fillText(seat, 524*k, 742*k);
 
+  var __pl=(window.__examPlaceFor?window.__examPlaceFor(seat):'');
+  if(__pl){
+    ctx.textAlign='center'; ctx.fillStyle='#f0d878';
+    var __plTxt='المكان: '+__pl;
+    var __plPx=fitPx(ctx,__plTxt,700*k,28*k,20*k,'800');
+    setFont(ctx,'800',__plPx);
+    ctx.fillText(__plTxt, 524*k, 808*k);
+  }
+
   ctx.textAlign='right'; ctx.fillStyle='#ffffff';
   setFont(ctx,'700',34*k);
   ctx.fillText(data.code||'—', 864*k, 890*k);

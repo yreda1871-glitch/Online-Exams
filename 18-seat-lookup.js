@@ -215,6 +215,7 @@ function build(){
   inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();render();}});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')seatClose();});
   window.seatOpen=seatOpen;window.seatClose=seatClose;window.seatPick=seatPick;window.seatClear=seatClear;
+  window.__SEAT_ROWS=ROWS;
 
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);

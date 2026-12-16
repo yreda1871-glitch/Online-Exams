@@ -37,10 +37,6 @@ body:has(#authView:not(.hidden))::before{
 }
 #authView .field input:focus,#authView .field select:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.14)}
 #authView .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#authView .seat-place-line{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:flex-end;margin:-4px 2px 8px;font:700 11px Cairo,Tahoma,Arial,sans-serif;color:#64748b}
-#authView .seat-place-line[hidden]{display:none}
-#authView .seat-place-line b{font-weight:900;color:#0f2744}
-#authView .seat-place-line .sp-place b{color:#0f8a5f}
 #authView .btn{width:100%;border:0;border-radius:16px;padding:15px 16px;font:900 17px Cairo,Tahoma,Arial,sans-serif;color:#fff;
   background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 10px 22px rgba(37,99,235,.32);cursor:pointer;margin-top:4px}
 #authView .btn:active{transform:translateY(1px)}
@@ -97,49 +93,8 @@ function centerCard(){
   av.style.marginTop=mt+'px';
   av.style.marginBottom=mb+'px';
 }
-var PLACES=[[15001,15070,'ق 116 الدور الأول'],[15071,15140,'ق 118 الدور الأول'],[15141,15159,'مدرج الدور الأول يمين'],[15191,15211,'مدرج الدور الأول يمين'],[15212,15257,'مدرج الدور الأول وسط'],[15271,15277,'مدرج الدور الأول وسط']];
-function placeFor(seat){
-  var n=parseInt(seat,10);
-  if(!n) return '';
-  for(var i=0;i<PLACES.length;i++){ if(n>=PLACES[i][0]&&n<=PLACES[i][1]) return PLACES[i][2]; }
-  return '';
-}
-function nrm(s){
-  s=String(s||'');
-  s=s.replace(/[\u064B-\u0652\u0670\u0640]/g,'');
-  s=s.replace(/[\u0623\u0625\u0622]/g,'\u0627');
-  s=s.replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647');
-  s=s.replace(/[\u0624\u0621]/g,'');
-  return s.replace(/\s+/g,' ').trim();
-}
-function seatLine(){
-  var inp=document.getElementById('regName');
-  if(!inp||!inp.parentNode) return;
-  var host=inp.parentNode;
-  var line=document.getElementById('seatPlaceLine');
-  if(!line){
-    line=document.createElement('div');
-    line.id='seatPlaceLine';
-    line.className='seat-place-line';
-    line.hidden=true;
-    host.parentNode.insertBefore(line, host.nextSibling);
-  }
-  var rows=window.__SEAT_ROWS||[];
-  var q=nrm(inp.value);
-  if(q.length<5||!rows.length){ line.hidden=true; return; }
-  var hits=[];
-  for(var i=0;i<rows.length;i++){
-    var nm=nrm(rows[i][0]);
-    if(nm.indexOf(q)===0||nm.indexOf(' '+q)>-1){ hits.push(rows[i]); if(hits.length>1) break; }
-  }
-  if(hits.length!==1){ line.hidden=true; return; }
-  var seat=String(hits[0][2]||''), place=placeFor(seat);
-  if(!place){ line.hidden=true; return; }
-  line.innerHTML='<span class="sp-seat">رقم المقعد <b>'+seat+'</b></span><span class="sp-place">المكان: <b>'+place+'</b></span>';
-  line.hidden=false;
-}
 function apply(){
-  try{ labelBtn(); nameIcon(); centerCard(); seatLine(); }catch(e){}
+  try{ labelBtn(); nameIcon(); centerCard(); }catch(e){}
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', apply);
 apply();

@@ -576,6 +576,22 @@ function drawBase(data){
   /* خانة المكان: اسم الخانة على اليمين والقيمة تحتها، زي الكود والبرنامج، من غير أي أيقونة موقع */
   var __pl=(window.__examPlaceFor?window.__examPlaceFor(seat):'');
   if(__pl){
+    /* أيقونة الخانة: مبنى/مدرج ذهبي على نفس نمط أيقونات الخانات (من غير دبوس موقع) */
+    var __ix=914*k, __iy=805*k, __iw=45*k, __ih=33*k;
+    ctx.save();
+    ctx.fillStyle='#e8c766';
+    rr(ctx,__ix-__iw/2,__iy-__ih/2,__iw,__ih,9*k); ctx.fill();
+    ctx.fillStyle='#12253d';
+    ctx.beginPath();
+    ctx.moveTo(__ix,__iy-__ih*0.30);
+    ctx.lineTo(__ix+__iw*0.26,__iy-__ih*0.04);
+    ctx.lineTo(__ix-__iw*0.26,__iy-__ih*0.04);
+    ctx.closePath(); ctx.fill();
+    for(var __ci=-1;__ci<2;__ci++){
+      ctx.fillRect(__ix+__ci*__iw*0.15-__iw*0.030,__iy-__ih*0.01,__iw*0.060,__ih*0.25);
+    }
+    ctx.fillRect(__ix-__iw*0.28,__iy+__ih*0.28,__iw*0.56,__ih*0.06);
+    ctx.restore();
     ctx.textAlign='right'; ctx.textBaseline='alphabetic';
     ctx.fillStyle='rgba(255,255,255,.62)';
     setFont(ctx,'600',23*k);

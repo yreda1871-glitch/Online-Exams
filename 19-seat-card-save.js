@@ -555,23 +555,27 @@ function drawBase(data){
   ctx.textAlign='right';
 
   var seat=data.seat||'—';
-  var seatPx=fitPx(ctx,seat,360*k,112*k,54*k,'800');
+  var seatPx=fitPx(ctx,seat,470*k,112*k,54*k,'800');
+  /* إطار ذهبي حوالين رقم المقعد */
+  var __bx=232*k, __by=646*k, __bw=580*k, __bh=112*k;
+  ctx.save();
+  ctx.shadowColor='rgba(240,216,120,.45)'; ctx.shadowBlur=18*k;
+  var __g=ctx.createLinearGradient(__bx,0,__bx+__bw,0);
+  __g.addColorStop(0,'#b8901f'); __g.addColorStop(.5,'#f4e08a'); __g.addColorStop(1,'#b8901f');
+  rr(ctx,__bx,__by,__bw,__bh,28*k);
+  ctx.strokeStyle=__g; ctx.lineWidth=4*k; ctx.stroke();
+  ctx.shadowBlur=0;
+  rr(ctx,__bx,__by,__bw,__bh,28*k);
+  ctx.fillStyle='rgba(212,175,55,.07)'; ctx.fill();
+  ctx.restore();
   setFont(ctx,'800',seatPx);
   ctx.fillStyle='#ffffff';
   ctx.textAlign='center';
   ctx.fillText(seat, 522*k, 736*k);
 
-  /* خانة المكان: اسم الخانة + أيقونة على اليمين والقيمة تحتها، زي الكود والبرنامج */
+  /* خانة المكان: اسم الخانة على اليمين والقيمة تحتها، زي الكود والبرنامج، من غير أي أيقونة موقع */
   var __pl=(window.__examPlaceFor?window.__examPlaceFor(seat):'');
   if(__pl){
-    var __ic=914*k, __iy=806*k, __is=30*k;
-    ctx.save();
-    ctx.fillStyle='#e8c766';
-    rr(ctx,__ic-__is/2,__iy-__is/2,__is,__is,__is*0.28); ctx.fill();
-    ctx.fillStyle='#12253d';
-    ctx.beginPath(); ctx.arc(__ic,__iy-__is*0.10,__is*0.17,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(__ic-__is*0.17,__iy+__is*0.01); ctx.lineTo(__ic,__iy+__is*0.30); ctx.lineTo(__ic+__is*0.17,__iy+__is*0.01); ctx.closePath(); ctx.fill();
-    ctx.restore();
     ctx.textAlign='right'; ctx.textBaseline='alphabetic';
     ctx.fillStyle='rgba(255,255,255,.62)';
     setFont(ctx,'600',23*k);

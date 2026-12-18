@@ -1400,9 +1400,12 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
 <div id="adAuthSlot" style="width:320px;max-width:100%;height:50px;margin:14px auto 18px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto"></div>
 <script>
 (function(){
- var injected=false,state='idle',startedAt=0,seen=0;
+ var injected=false,state='idle',startedAt=0,H='50px';
  function adOk(f){
-  if(!f||f.offsetHeight<10||f.offsetWidth<10)return false;
+  if(!f)return false;
+  var w=f.offsetWidth||parseInt(f.getAttribute('width')||'0',10)||0;
+  var h=f.offsetHeight||parseInt(f.getAttribute('height')||'0',10)||0;
+  if(w<10||h<10)return false;
   try{var d=f.contentDocument;if(d&&d.body)return d.body.innerHTML.trim().length>20;}catch(e){return true;}
   return true;
  }
@@ -1413,12 +1416,9 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
   if(!slot||!av||!sv)return;
   if(av.classList.contains('hidden')||!sv.classList.contains('hidden')){slot.style.display='none';return;}
   var f=slot.querySelector('iframe');
-  var n=slot.querySelectorAll('iframe').length;
-  if(adOk(f))state='filled';
-  if(state==='empty'&&n>seen){state='loading';startedAt=Date.now();}
-  if(state==='filled'){slot.style.display='flex';slot.style.height='50px';return;}
+  if(adOk(f)){state='filled';slot.style.display='flex';slot.style.height=H;return;}
   if(state==='empty'){slot.style.display='none';slot.style.height='0px';return;}
-  slot.style.display='flex';slot.style.height='50px';
+  slot.style.display='flex';slot.style.height=H;
   if(!injected&&slot.offsetParent!==null){
    injected=true;state='loading';startedAt=Date.now();
    var a=document.createElement('script');
@@ -1430,7 +1430,7 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
    slot.appendChild(b);
   }
   if(state==='loading'&&injected&&Date.now()-startedAt>2000){
-   state='empty';seen=n;slot.style.display='none';slot.style.height='0px';
+   state='empty';slot.style.display='none';slot.style.height='0px';
   }
  }
  var t=setInterval(tick,1000);
@@ -1501,9 +1501,12 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
     <div id="adHomeSlot" style="width:300px;max-width:100%;height:250px;margin:16px auto;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto"></div>
     <script>
     (function(){
-     var injected=false,state='idle',startedAt=0,seen=0;
+     var injected=false,state='idle',startedAt=0,H='250px';
      function adOk(f){
-      if(!f||f.offsetHeight<10||f.offsetWidth<10)return false;
+      if(!f)return false;
+      var w=f.offsetWidth||parseInt(f.getAttribute('width')||'0',10)||0;
+      var h=f.offsetHeight||parseInt(f.getAttribute('height')||'0',10)||0;
+      if(w<10||h<10)return false;
       try{var d=f.contentDocument;if(d&&d.body)return d.body.innerHTML.trim().length>20;}catch(e){return true;}
       return true;
      }
@@ -1514,12 +1517,9 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
       if(!slot||!sv||!hp)return;
       if(sv.classList.contains('hidden')||hp.classList.contains('hidden')){slot.style.display='none';return;}
       var f=slot.querySelector('iframe');
-      var n=slot.querySelectorAll('iframe').length;
-      if(adOk(f))state='filled';
-      if(state==='empty'&&n>seen){state='loading';startedAt=Date.now();}
-      if(state==='filled'){slot.style.display='flex';slot.style.height='250px';return;}
+      if(adOk(f)){state='filled';slot.style.display='flex';slot.style.height=H;return;}
       if(state==='empty'){slot.style.display='none';slot.style.height='0px';return;}
-      slot.style.display='flex';slot.style.height='250px';
+      slot.style.display='flex';slot.style.height=H;
       if(!injected&&slot.offsetParent!==null){
        injected=true;state='loading';startedAt=Date.now();
        var a=document.createElement('script');
@@ -1531,7 +1531,7 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
        slot.appendChild(b);
       }
       if(state==='loading'&&injected&&Date.now()-startedAt>2000){
-       state='empty';seen=n;slot.style.display='none';slot.style.height='0px';
+       state='empty';slot.style.display='none';slot.style.height='0px';
       }
      }
      var t=setInterval(tick,1000);

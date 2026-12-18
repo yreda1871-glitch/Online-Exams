@@ -1396,47 +1396,6 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
  <p class="auth-session-note">يُحفظ الدخول على هذا الجهاز لمدة 30 يومًا. لو الجهاز مشترك، اضغط خروج بعد الاستخدام.</p><div id="authMsg"></div>
 </section>
 
-<!-- مساحة إعلانية (Adsterra 320x50) - صفحة الدخول فقط -->
-<div id="adAuthSlot" style="width:320px;max-width:100%;height:50px;margin:14px auto 18px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto"></div>
-<script>
-(function(){
- var injected=false,state='idle',startedAt=0,H='50px';
- function adOk(f){
-  if(!f)return false;
-  try{var d=f.contentDocument;if(d&&d.body)return d.body.innerHTML.trim().length>20;}catch(e){return true;}
-  return false;
- }
- function tick(){
-  var slot=document.getElementById('adAuthSlot');
-  var av=document.getElementById('authView');
-  var sv=document.getElementById('studentView');
-  if(!slot||!av||!sv)return;
-  if(av.classList.contains('hidden')||!sv.classList.contains('hidden')){slot.style.display='none';return;}
-  var f=slot.querySelector('iframe');
-  if(adOk(f)){state='filled';slot.style.display='flex';slot.style.height=H;return;}
-  if(state==='empty'){slot.style.display='none';slot.style.height='0px';return;}
-  slot.style.display='flex';slot.style.height=H;
-  if(!injected&&slot.offsetParent!==null){
-   injected=true;state='loading';startedAt=Date.now();
-   var a=document.createElement('script');
-   a.text='atOptions = {"key":"ae2784aa26ec6369e7f6f826b412d950","format":"iframe","height":50,"width":320,"params":{}};';
-   slot.appendChild(a);
-   var b=document.createElement('script');
-   b.src='https://bauval.org/22/ae2784aa26ec6369e7f6f826b412d950';
-   b.async=true;b.setAttribute('data-cfasync','false');
-   slot.appendChild(b);
-  }
-  if(state==='loading'&&injected&&Date.now()-startedAt>2000){
-   state='empty';slot.style.display='none';slot.style.height='0px';
-  }
- }
- var t=setInterval(tick,1000);
- document.addEventListener('visibilitychange',tick);
- setTimeout(function(){clearInterval(t);},600000);
- window.__adAuthMount=tick;
-})();
-</script>
-
 <main id="studentView" class="wrap hidden">
  <div class="dashboard">
   <aside class="side">
@@ -1494,47 +1453,6 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
      </div>
     </div>
     
-    <!-- مساحة إعلانية (Adsterra 300x250) - الصفحة الرئيسية فقط -->
-    <div id="adHomeSlot" style="width:300px;max-width:100%;height:250px;margin:16px auto;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto"></div>
-    <script>
-    (function(){
-     var injected=false,state='idle',startedAt=0,H='250px';
-     function adOk(f){
-      if(!f)return false;
-      try{var d=f.contentDocument;if(d&&d.body)return d.body.innerHTML.trim().length>20;}catch(e){return true;}
-      return false;
-     }
-     function tick(){
-      var slot=document.getElementById('adHomeSlot');
-      var sv=document.getElementById('studentView');
-      var hp=document.getElementById('homePage');
-      if(!slot||!sv||!hp)return;
-      if(sv.classList.contains('hidden')||hp.classList.contains('hidden')){slot.style.display='none';return;}
-      var f=slot.querySelector('iframe');
-      if(adOk(f)){state='filled';slot.style.display='flex';slot.style.height=H;return;}
-      if(state==='empty'){slot.style.display='none';slot.style.height='0px';return;}
-      slot.style.display='flex';slot.style.height=H;
-      if(!injected&&slot.offsetParent!==null){
-       injected=true;state='loading';startedAt=Date.now();
-       var a=document.createElement('script');
-       a.text='atOptions = {"key":"4c0dd51a366c953a30afe7597fc4aa7e","format":"iframe","height":250,"width":300,"params":{}};';
-       slot.appendChild(a);
-       var b=document.createElement('script');
-       b.src='https://bauval.org/22/4c0dd51a366c953a30afe7597fc4aa7e';
-       b.async=true;b.setAttribute('data-cfasync','false');
-       slot.appendChild(b);
-      }
-      if(state==='loading'&&injected&&Date.now()-startedAt>2000){
-       state='empty';slot.style.display='none';slot.style.height='0px';
-      }
-     }
-     var t=setInterval(tick,1000);
-     document.addEventListener('visibilitychange',tick);
-     setTimeout(function(){clearInterval(t);},600000);
-     window.__adHomeMount=tick;
-    })();
-    </script>
-
     <div class="cards">
       <div class="stat">
         <div class="stat-top">

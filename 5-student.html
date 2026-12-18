@@ -1396,6 +1396,37 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
  <p class="auth-session-note">يُحفظ الدخول على هذا الجهاز لمدة 30 يومًا. لو الجهاز مشترك، اضغط خروج بعد الاستخدام.</p><div id="authMsg"></div>
 </section>
 
+<!-- مساحة إعلانية (Adsterra 320x50) - صفحة الدخول فقط -->
+<div id="adAuthSlot" style="width:320px;max-width:100%;height:50px;margin:14px auto 18px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto"></div>
+<script>
+(function(){
+ var loaded=false;
+ function sync(){
+  var slot=document.getElementById('adAuthSlot');
+  var av=document.getElementById('authView');
+  var sv=document.getElementById('studentView');
+  if(!slot||!av||!sv) return;
+  var show=!av.classList.contains('hidden') && sv.classList.contains('hidden');
+  slot.style.display=show?'flex':'none';
+  if(show && !loaded && slot.offsetParent!==null){
+   loaded=true;
+   var a=document.createElement('script');
+   a.text='atOptions = {"key":"ae2784aa26ec6369e7f6f826b412d950","format":"iframe","height":50,"width":320,"params":{}};';
+   slot.appendChild(a);
+   var b=document.createElement('script');
+   b.src='https://bauval.org/22/ae2784aa26ec6369e7f6f826b412d950';
+   b.async=true;
+   b.setAttribute('data-cfasync','false');
+   slot.appendChild(b);
+  }
+ }
+ var t=setInterval(sync,1000);
+ document.addEventListener('visibilitychange',sync);
+ setTimeout(function(){clearInterval(t);},600000);
+ window.__adAuthMount=sync;
+})();
+</script>
+
 <main id="studentView" class="wrap hidden">
  <div class="dashboard">
   <aside class="side">

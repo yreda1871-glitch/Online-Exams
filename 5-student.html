@@ -1403,11 +1403,8 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
  var injected=false,state='idle',startedAt=0,H='50px';
  function adOk(f){
   if(!f)return false;
-  var w=f.offsetWidth||parseInt(f.getAttribute('width')||'0',10)||0;
-  var h=f.offsetHeight||parseInt(f.getAttribute('height')||'0',10)||0;
-  if(w<10||h<10)return false;
   try{var d=f.contentDocument;if(d&&d.body)return d.body.innerHTML.trim().length>20;}catch(e){return true;}
-  return true;
+  return false;
  }
  function tick(){
   var slot=document.getElementById('adAuthSlot');
@@ -1504,11 +1501,8 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
      var injected=false,state='idle',startedAt=0,H='250px';
      function adOk(f){
       if(!f)return false;
-      var w=f.offsetWidth||parseInt(f.getAttribute('width')||'0',10)||0;
-      var h=f.offsetHeight||parseInt(f.getAttribute('height')||'0',10)||0;
-      if(w<10||h<10)return false;
       try{var d=f.contentDocument;if(d&&d.body)return d.body.innerHTML.trim().length>20;}catch(e){return true;}
-      return true;
+      return false;
      }
      function tick(){
       var slot=document.getElementById('adHomeSlot');

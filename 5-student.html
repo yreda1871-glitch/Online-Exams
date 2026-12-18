@@ -1448,11 +1448,38 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
          <stop offset="0.5" stop-color="#FBBF24"/>
          <stop offset="1" stop-color="#D97706"/>
         </linearGradient>
-       </defs>
-      </svg>
-     </div>
-    </div>
-    
+           </div>
+
+    <!-- مساحة إعلانية (Adsterra 300x250) - الرئيسية فقط -->
+    <div id="adHomeSlot" style="width:300px;max-width:100%;height:250px;margin:16px auto;display:flex;align-items:center;justify-content:center;overflow:hidden"></div>
+    <script>
+    (function(){
+     var loaded=false;
+     function mountAd(){
+      if(loaded) return;
+      var slot=document.getElementById('adHomeSlot');
+      var sv=document.getElementById('studentView');
+      var hp=document.getElementById('homePage');
+      if(!slot||!sv||!hp) return;
+      if(sv.classList.contains('hidden')||hp.classList.contains('hidden')) return;
+      if(slot.offsetParent===null) return;
+      loaded=true;
+      var a=document.createElement('script');
+      a.text='atOptions = {"key":"4c0dd51a366c953a30afe7597fc4aa7e","format":"iframe","height":250,"width":300,"params":{}};';
+      slot.appendChild(a);
+      var b=document.createElement('script');
+      b.src='https://bauval.org/22/4c0dd51a366c953a30afe7597fc4aa7e';
+      b.async=true;
+      b.setAttribute('data-cfasync','false');
+      slot.appendChild(b);
+     }
+     var t=setInterval(function(){mountAd();if(loaded)clearInterval(t);},1000);
+     document.addEventListener('visibilitychange',mountAd);
+     setTimeout(function(){clearInterval(t);},600000);
+     window.__adHomeMount=mountAd;
+    })();
+    </script>
+
     <div class="cards">
       <div class="stat">
         <div class="stat-top">

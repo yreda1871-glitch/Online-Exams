@@ -373,6 +373,16 @@ table{min-width:640px}th,td{padding:13px 14px;font-size:13px}th{background:#f2f7
    <!-- الإشعارات -->
    <div id="notifsPage" class="hidden">
     <div class="pagehead"><div><h2>الإشعارات</h2><div class="sub">كام طالب فعّل الإشعارات، وكل إشعار اتبعت ومين وصله</div></div><button class="btn light small" onclick="loadPushStats()">تحديث ↻</button></div>
+    <div class="panel" style="margin-bottom:14px">
+     <div class="panel-head"><div><h3>رسالة لكل الطلاب</h3><div class="muted">تظهر في الشات الجماعي باسم «إدارة المنصة»</div></div></div>
+     <div style="padding:14px">
+      <textarea id="bcText" rows="3" placeholder="اكتب الرسالة اللي عايز توصل لكل الطلاب…" style="width:100%;padding:10px;border:1px solid #d7dde5;border-radius:10px;font-family:inherit;font-size:14px;resize:vertical"></textarea>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
+       <button class="btn" onclick="sendBroadcast()">ابعت للطلاب</button>
+       <span id="bcStatus" class="muted"></span>
+      </div>
+     </div>
+    </div>
     <div class="cards">
      <div class="stat"><small>طلاب مفعّلين</small><strong id="notifStudents">—</strong></div>
      <div class="stat"><small>أجهزة مسجّلة</small><strong id="notifDevices">—</strong></div>
@@ -584,6 +594,23 @@ function enterAdmin(){
 function logoutAdmin(){try{sessionStorage.removeItem('adm_ok')}catch(e){}location.reload()}
 
 /* ---------- التنقل ---------- */
+async function sendBroadcast(){
+  const box=document.getElementById('bcText'), st=document.getElementById('bcStatus');
+  const msg=(box.value||'').trim();
+  if(!msg){ st.textContent='اكتب الرسالة الأول'; return; }
+  st.textContent='جارٍ الإرسال…';
+  try{
+    const {error}=await db.from('chat_room_messages').insert({
+      room_id:'c942f1ea-44bb-4ef7-92f8-0a7e62918718',
+      sender_code:'admin', sender_name:'إدارة المنصة', sender_avatar:'4-icon-512.png',
+      body:msg, kind:'text'
+    });
+    if(error) throw error;
+    box.value=''; st.textContent='اتبعتت ✓';
+    setTimeout(function(){st.textContent=''},3000);
+  }catch(e){ st.textContent='فشل: '+(e.message||e); }
+}
+
 function showPage(name,btn){
  PAGES.forEach(p=>$(p+'Page').classList.toggle('hidden',p!==name));
  document.querySelectorAll('.nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));

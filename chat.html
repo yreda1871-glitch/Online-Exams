@@ -529,7 +529,17 @@ async function openMembers(){
   if(!room) { room={id:GROUP_ID,kind:"group",name:"فرقة أولى عربي"}; }
   const rid=room.kind==="private"?GROUP_ID:room.id;
   const {data}=await db.from("chat_room_members").select("*").eq("room_id",rid).order("full_name");
-  const list=data||[];
+  const list=(data||[]).slice();
+  if(rid===GROUP_ID){
+    const {data:msgs2}=await db.from("chat_room_messages").select("sender_code,sender_name,sender_avatar")
+      .eq("room_id",GROUP_ID).not("sender_code","is",null).order("created_at",{ascending:false}).limit(500);
+    const have={}; list.forEach(m=>have[String(m.student_code)]=1);
+    (msgs2||[]).forEach(m=>{
+      const k=String(m.sender_code);
+      if(have[k]) return; have[k]=1;
+      list.push({student_code:m.sender_code,full_name:m.sender_name,avatar_url:m.sender_avatar,verified:false});
+    });
+  }
   $("membersTitle").textContent="أعضاء الجروب ("+list.length+")";
   $("membersList").innerHTML=list.length?list.map(m=>`
     <div class="mrow">

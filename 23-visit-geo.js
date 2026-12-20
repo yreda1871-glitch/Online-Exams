@@ -46,14 +46,14 @@ async function geoInfo(){
 async function run(){
   try{
     var id=null;
-    try{ id=(typeof window.visitDeviceId==='function')?window.visitDeviceId():localStorage.getItem('visit_device_id'); }catch(e){}
+    try{ id=(typeof visitDeviceId==='function')?visitDeviceId():localStorage.getItem('visit_device_id'); }catch(e){}
     if(!id) return;
-    if(typeof window.ensureDb==='function'){ try{ await window.ensureDb(); }catch(e){} }
-    if(!window.db || !window.db.rpc) return;
+    if(typeof ensureDb==='function'){ try{ await ensureDb(); }catch(e){} }
+    if(typeof db==='undefined' || !db || !db.rpc) return;
     var d=deviceInfo();
     var g=await geoInfo();
     var page=(location.pathname||'')+(location.search||'');
-    await window.db.rpc('log_visit_geo',{
+    await db.rpc('log_visit_geo',{
       p_device_id:id,
       p_ip:g.ip,
       p_country:g.country,

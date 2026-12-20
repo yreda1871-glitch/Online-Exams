@@ -403,6 +403,18 @@ table{min-width:640px}th,td{padding:13px 14px;font-size:13px}th{background:#f2f7
      <div id="visitChart" style="display:flex;align-items:flex-end;gap:5px;height:150px;padding:10px 6px;overflow-x:auto;border-bottom:1px solid #e5e7eb"></div>
      <div class="tablewrap"><table id="visitsTable"><thead><tr><th>التاريخ</th><th>زوار</th><th>فتحات</th></tr></thead><tbody></tbody></table></div>
     </div>
+    <div class="panel">
+     <div class="panel-head"><div><h3>الزوار: البلد والجهاز و IP</h3><div class="muted">آخر 7 أيام — بلد، مدينة، جهاز، متصفح، IP، والصفحة</div></div><button class="btn light small" onclick="loadVisitGeo()">تحديث ↻</button></div>
+     <div class="cards">
+      <div class="stat"><small>زوار مختلفين (7 أيام)</small><strong id="geoVisitors">—</strong></div>
+      <div class="stat"><small>فتحات (7 أيام)</small><strong id="geoOpens">—</strong></div>
+     </div>
+     <div style="display:flex;gap:14px;flex-wrap:wrap;padding:10px 6px">
+      <div style="flex:1;min-width:240px"><h4 style="margin:6px 0">حسب البلد</h4><div id="geoByCountry" class="muted">جارٍ التحميل…</div></div>
+      <div style="flex:1;min-width:240px"><h4 style="margin:6px 0">حسب الجهاز</h4><div id="geoByDevice" class="muted">جارٍ التحميل…</div></div>
+     </div>
+     <div class="tablewrap"><table id="geoTable"><thead><tr><th>الوقت</th><th>البلد</th><th>المدينة</th><th>الجهاز</th><th>المتصفح</th><th>IP</th><th>الصفحة</th></tr></thead><tbody></tbody></table></div>
+    </div>
    </div>
 
    <div id="libraryPage" class="hidden">
@@ -503,12 +515,12 @@ table{min-width:640px}th,td{padding:13px 14px;font-size:13px}th{background:#f2f7
 <script>
 const SUPABASE_URL = "https://bouihbsnuuxqeityyrgl.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_Ug3xBkJESfI973ZpOeXLFA_wjPoExD-";
-const ADMIN_PASSWORD = "Yussefreda123@#$";
+const ADMIN_PASSWORD = "CHANGE_ME_ADMIN_PASSWORD";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const DEFAULT_YEAR='الأولى', DEFAULT_DEPT='اللغة العربية';
 const PAGES=['overview','students','exams','results','visits','notifs','library','lessons','chat','assistant','verify','reset'];
 const YEARS=['الأولى','الثانية','الثالثة','الرابعة'];
-const FIRST_YEAR_PASSWORD='2006';
+const FIRST_YEAR_PASSWORD='CHANGE_ME_FIRST_YEAR_PASSWORD';
 let year='الثانية';
 try{
  const saved=sessionStorage.getItem('adm_year');
@@ -580,7 +592,7 @@ function showPage(name,btn){
  if(name==='students')loadStudents();
  if(name==='exams'){closeBuilder(true);loadExams()}
  if(name==='results')loadResults();
- if(name==='visits')loadVisitStats();
+ if(name==='visits'){loadVisitStats();loadVisitGeo()}
  if(name==='notifs')loadPushStats();
  if(name==='library')loadBooks();
  if(name==='lessons')loadTeachingLessons();
@@ -612,6 +624,36 @@ async function loadPushStats(){
   }).join(''):'<div class="muted" style="padding:14px">مفيش إشعارات مرسلة لحد الآن.</div>';
  }catch(err){
   if(sendsBox)sendsBox.innerHTML='<div class="muted" style="padding:12px">تعذر التحميل: '+esc(err.message||'')+'</div>';
+ }
+}
+
+/* ---------- زوار: البلد والجهاز و IP ---------- */
+function geoAgg(rows,key){
+ const m={};
+ rows.forEach(r=>{const v=(r&&r[key])||'غير معروف';m[v]=(m[v]||0)+1;});
+ return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+}
+function geoList(items){
+ if(!items.length)return '<div class="muted">لا بيانات</div>';
+ return items.map(([n,c])=>'<div style="display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #eef2f7"><span>'+esc(n)+'</span><b>'+c+'</b></div>').join('');
+}
+async function loadVisitGeo(){
+ const tbody=$('geoTable')?.querySelector('tbody');
+ if(tbody)tbody.innerHTML=loadingRow(7);
+ try{
+  const {data,error}=await db.rpc('admin_visit_geo',{p_admin_password:ADMIN_PASSWORD,p_days:7});
+  if(error)throw error;
+  const rows=Array.isArray(data)?data:[];
+  $('geoByCountry').innerHTML=geoList(geoAgg(rows,'country'));
+  $('geoByDevice').innerHTML=geoList(geoAgg(rows,'device'));
+  const uniq=new Set(rows.map(r=>r.ip||('?'+Math.random()))).size;
+  $('geoVisitors').textContent=uniq;
+  $('geoOpens').textContent=rows.length;
+  if(tbody){
+   tbody.innerHTML = rows.length ? rows.map(r=>'<tr><td>'+esc(r.at||'')+'</td><td>'+esc(r.country||'—')+'</td><td>'+esc(r.city||'—')+'</td><td>'+esc(r.device||'—')+'</td><td>'+esc(r.browser||'—')+'</td><td dir="ltr">'+esc(r.ip||'—')+'</td><td dir="ltr" style="font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc((r.page||'').slice(0,60))+'</td></tr>').join('') : '<tr><td colspan="7" class="muted">لا زيارات مسجّلة بعد</td></tr>';
+  }
+ }catch(e){
+  if(tbody)tbody.innerHTML='<tr><td colspan="7" class="muted">تعذر التحميل: '+esc(e.message||'')+'</td></tr>';
  }
 }
 

@@ -1,0 +1,64 @@
+name: Proxy device test
+
+# Opens one URL in a real Chromium browser through every Webshare proxy, each paired
+# with a different phone device profile, and saves a full-page screenshot per run.
+# Device profiles are EMULATION (user agent + viewport + scale), not real hardware.
+#
+# Proxy credentials live only in repository secrets:
+#   WEBSHARE_USERNAME, WEBSHARE_PASSWORD, WEBSHARE_PROXIES
+# WEBSHARE_PROXIES is a JSON array of the proxy endpoints, e.g.
+#   [{"ip":"1.2.3.4","port":6014,"country":"United Kingdom","city":"London"}, ...]
+# Nothing from the secrets is printed by the run.
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'URL to open in every browser'
+        required: true
+        default: 'https://yreda1871-glitch.github.io/Online-Exams/student.html'
+      record_visits:
+        description: 'Let the site visitor counter record these runs (device id tagged). Off = no analytics rows created.'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  proxy-device-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the workflow script
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm init -y >/dev/null 2>&1
+          npm install playwright@1.66.1 --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Run the test
+        env:
+          TARGET_URL: ${{ inputs.url }}
+          OUT_DIR: screenshots
+          WEBSHARE_USERNAME: ${{ secrets.WEBSHARE_USERNAME }}
+          WEBSHARE_PASSWORD: ${{ secrets.WEBSHARE_PASSWORD }}
+          WEBSHARE_PROXIES: ${{ secrets.WEBSHARE_PROXIES }}
+          RECORD_VISITS: ${{ inputs.record_visits && '1' || '0' }}
+        run: node .github/scripts/proxy-device-test.mjs
+
+      - name: Upload screenshots and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: proxy-device-screenshots
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 14

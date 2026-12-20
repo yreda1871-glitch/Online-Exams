@@ -157,7 +157,17 @@ const timeOf=ts=>{try{return new Date(ts).toLocaleTimeString("ar-EG",{hour:"2-di
 const dayOf=ts=>{try{return new Date(ts).toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"})}catch(e){return""}};
 
 async function boot(){
-  const code=(localStorage.getItem("exam_student_code")||"").trim();
+  let code=(localStorage.getItem("exam_student_code")||"").trim();
+  if(!code){
+    // fallback for sessions started before the platform stored the code
+    try{
+      for(let i=0;i<localStorage.length;i++){
+        const k=localStorage.key(i)||"";
+        const m=k.match(/^exam_known_ids_(\d{3,})$/);
+        if(m){ code=m[1]; break; }
+      }
+    }catch(e){}
+  }
   if(!code){
     document.body.innerHTML='<div class="empty" style="padding-top:80px">افتح المنصة وسجّل دخولك الأول،<br>وبعد كده الشات هيفتح لوحده.</div>';
     return;

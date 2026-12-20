@@ -311,8 +311,9 @@ async function loadRooms(){
   rooms.forEach(r=>{
     const d=document.createElement("div");
     d.className="chatrow";
-    const nm=r.kind==="private"?(r.dm_names&&r.dm_names[me.code])||r.name:(r.name||"فرقة أولى عربي");
-    const av=r.kind==="private"?(r.dm_avatars&&r.dm_avatars[me.code])||r.avatar_url:r.avatar_url;
+    const oc=r.kind==="private"?String(r.dm_key||"").split("|").find(c=>c!==String(me.code)):"";
+    const nm=r.kind==="private"?((r.dm_names&&r.dm_names[oc])||r.name):(r.name||"فرقة أولى عربي");
+    const av=r.kind==="private"?((r.dm_avatars&&r.dm_avatars[oc])||r.avatar_url):r.avatar_url;
     d.innerHTML=`<img src="${esc(av||"4-icon-512.png")}" alt="">
       <div class="c"><div class="n">${esc(nm)}${isVerified(nm)?BADGE:""}</div><div class="p" id="pv-${r.id}">…</div></div>
       <div class="t" id="pt-${r.id}"></div>`;

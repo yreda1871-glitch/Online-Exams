@@ -1853,6 +1853,7 @@ async function login(){
 
 async function openStudent(p){
  profile=p;
+ try{localStorage.setItem('exam_student_code',String(p.student_code||''))}catch(e){}
  user={id:p.id};
  document.getElementById('authView').classList.add('hidden');
  document.getElementById('studentView').classList.remove('hidden');

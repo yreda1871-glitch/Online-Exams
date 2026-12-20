@@ -161,8 +161,8 @@ async function boot(){
   }
   me.code=code;
   try{
-    const {data}=await db.from("profiles").select("full_name,avatar_url,student_code").eq("student_code",code).limit(1);
-    if(data&&data[0]){ me.name=data[0].full_name||("طالب "+code); me.avatar=data[0].avatar_url||null; }
+    const {data}=await db.rpc("login_student",{p_student_code:code});
+    if(data&&data.status==="ok"&&data.profile){ me.name=data.profile.full_name||("طالب "+code); me.avatar=data.profile.avatar_url||null; }
   }catch(e){}
   $("meSub").textContent=me.name;
   await loadRooms();

@@ -156,22 +156,36 @@ const esc=s=>(s==null?"":String(s)).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt
 const timeOf=ts=>{try{return new Date(ts).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})}catch(e){return""}};
 const dayOf=ts=>{try{return new Date(ts).toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"})}catch(e){return""}};
 
+function askCode(){
+  document.body.innerHTML='<div style="padding:60px 24px;text-align:center;font-family:Cairo,Tahoma,sans-serif">'+
+    '<div style="font-size:19px;font-weight:700;margin-bottom:8px">اكتب كود الطالب</div>'+
+    '<div style="color:#667781;font-size:13.5px;margin-bottom:18px">الكود اللي بتدخل بيه المنصة (أرقام)</div>'+
+    '<input id="codeIn" inputmode="numeric" style="font-size:17px;padding:12px 14px;border:1px solid #d0d7de;border-radius:12px;width:200px;text-align:center">'+
+    '<div><button onclick="saveCode()" style="margin-top:14px;background:#00A884;color:#fff;border:0;border-radius:12px;padding:12px 28px;font-size:16px;font-family:inherit">دخول</button></div>'+
+    '</div>';
+  document.getElementById('codeIn').focus();
+}
+function saveCode(){
+  const v=(document.getElementById('codeIn').value||'').replace(/\D/g,'');
+  if(!v){ alert('اكتب الكود بالأرقام'); return; }
+  localStorage.setItem('exam_student_code',v);
+  location.reload();
+}
+
 async function boot(){
   let code=(localStorage.getItem("exam_student_code")||"").trim();
   if(!code){
-    // fallback for sessions started before the platform stored the code
     try{
+      const found=[];
       for(let i=0;i<localStorage.length;i++){
         const k=localStorage.key(i)||"";
         const m=k.match(/^exam_known_ids_(\d{3,})$/);
-        if(m){ code=m[1]; break; }
+        if(m&&found.indexOf(m[1])<0) found.push(m[1]);
       }
+      if(found.length===1) code=found[0];
     }catch(e){}
   }
-  if(!code){
-    document.body.innerHTML='<div class="empty" style="padding-top:80px">افتح المنصة وسجّل دخولك الأول،<br>وبعد كده الشات هيفتح لوحده.</div>';
-    return;
-  }
+  if(!code){ askCode(); return; }
   me.code=code;
   try{
     const {data}=await db.rpc("login_student",{p_student_code:code});

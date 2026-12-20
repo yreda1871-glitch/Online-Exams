@@ -406,7 +406,7 @@ table{min-width:640px}th,td{padding:13px 14px;font-size:13px}th{background:#f2f7
     <div class="panel">
      <div class="panel-head"><div><h3>الزوار: البلد والجهاز و IP</h3><div class="muted">آخر 7 أيام — بلد، مدينة، جهاز، متصفح، IP، والصفحة</div></div><button class="btn light small" onclick="loadVisitGeo()">تحديث ↻</button></div>
      <div class="cards">
-      <div class="stat"><small>زوار مختلفين (7 أيام)</small><strong id="geoVisitors">—</strong></div>
+      <div class="stat"><small>أجهزة/شبكات مختلفة (7 أيام)</small><strong id="geoVisitors">—</strong></div>
       <div class="stat"><small>فتحات (7 أيام)</small><strong id="geoOpens">—</strong></div>
      </div>
      <div style="display:flex;gap:14px;flex-wrap:wrap;padding:10px 6px">
@@ -646,7 +646,7 @@ async function loadVisitGeo(){
   const rows=Array.isArray(data)?data:[];
   $('geoByCountry').innerHTML=geoList(geoAgg(rows,'country'));
   $('geoByDevice').innerHTML=geoList(geoAgg(rows,'device'));
-  const uniq=new Set(rows.map(r=>r.ip||('?'+Math.random()))).size;
+  const uniq=new Set(rows.map(r=>[(r.ip||'?'),(r.device||'?'),(r.browser||'?')].join('|'))).size;
   $('geoVisitors').textContent=uniq;
   $('geoOpens').textContent=rows.length;
   if(tbody){

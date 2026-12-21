@@ -56,15 +56,18 @@
       if(!up.error) url=db.storage.from("chat").getPublicUrl(path).data.publicUrl;
     }catch(e){}
     const exp=new Date(Date.now()+24*3600*1000).toISOString();
+    let statusId=null, messageId=null;
     try{
-      await db.from("chat_statuses").insert({student_code:o.code||null,full_name:name,avatar_url:o.avatar||null,
-        text:text,image_url:url,kind:"achievement",expires_at:exp});
+      const st=await db.from("chat_statuses").insert({student_code:o.code||null,full_name:name,avatar_url:o.avatar||null,
+        text:text,image_url:url,kind:"achievement",expires_at:exp}).select("id").single();
+      if(st&&st.data) statusId=st.data.id;
     }catch(e){}
     try{
-      await db.from("chat_room_messages").insert({room_id:GROUP_ID,sender_code:o.code||null,sender_name:name,
-        sender_avatar:o.avatar||null,body:"الحمد لله، "+text+" 🎉🏆",kind:"text"});
+      const ms=await db.from("chat_room_messages").insert({room_id:GROUP_ID,sender_code:o.code||null,sender_name:name,
+        sender_avatar:o.avatar||null,body:"الحمد لله، "+text+" 🎉🏆",kind:"text"}).select("id").single();
+      if(ms&&ms.data) messageId=ms.data.id;
     }catch(e){}
     if(key){ try{ localStorage.setItem(key,"1"); }catch(e){} }
-    return {status:"ok",image:url};
+    return {status:"ok",image:url,status_id:statusId,message_id:messageId,dedupe_key:key};
   };
 })();

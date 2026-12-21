@@ -2483,57 +2483,38 @@ async function submitCurrentExam(auto=false){
   await loadExams();await loadMyResults();
  }catch(e){toast('حدث خطأ أثناء التسليم: '+(e.message||'خطأ غير معروف'));btn.classList.remove('hidden');btn.disabled=false;btn.textContent='إعادة محاولة التسليم';btn.onclick=()=>submitCurrentExam(true);}
 }
-/* ---- إنجاز الطالب: مش بينشر غير بموافقته ---- */
-function achConsentKey(){ return 'ach_consent_'+(profile&&profile.student_code?profile.student_code:''); }
+/* ---- إنجاز الطالب: بينشر تلقائيًا، ومعه زر إخفاء ---- */
 function achText(pct,ttl){ return 'جبت '+Number(pct||0).toFixed(0)+'% في امتحان '+(ttl||'الامتحان'); }
-function achShare(pct,ttl){
+function achKey(pct,ttl){ return 'ach-'+(activeExam&&activeExam.attempt_id?activeExam.attempt_id:(ttl+'-'+pct)); }
+async function achAuto(pct,ttl){
+  let res=null;
   try{
-    window.postExamAchievement({code:profile.student_code,name:profile.full_name,avatar:profile.avatar_url,
-      text:achText(pct,ttl),dedupeKey:'ach-'+(activeExam&&activeExam.attempt_id?activeExam.attempt_id:(ttl+'-'+pct))});
+    res=await window.postExamAchievement({code:profile.student_code,name:profile.full_name,avatar:profile.avatar_url,
+      text:achText(pct,ttl),dedupeKey:achKey(pct,ttl)});
   }catch(e){ console.warn('achievement post failed',e); }
+  window.__achIds={status_id:(res&&res.status_id)||null,message_id:(res&&res.message_id)||null,dedupe:achKey(pct,ttl)};
+  achRender(true);
 }
-function achRender(state,pct,ttl){
+function achRender(posted){
   const body=document.getElementById('examModalBody'); if(!body) return;
-  let bar=document.getElementById('achConsent');
-  if(!bar){ bar=document.createElement('div'); bar.id='achConsent';
+  let bar=document.getElementById('achBar');
+  if(!bar){ bar=document.createElement('div'); bar.id='achBar';
     bar.style.cssText='margin-top:14px;padding:12px;border-radius:12px;background:rgba(0,0,0,.05);text-align:center;font-size:14px';
     body.appendChild(bar); }
-  window.__achPending={pct:pct,ttl:ttl};
-  if(state==='ask'){
-    bar.innerHTML='<div style="margin-bottom:10px;font-weight:bold">تنشر إنجازاتك في جروب الدفعة؟</div>'+
-      '<button type="button" class="btn" style="margin-inline-end:8px" onclick="achAnswer(true)">نعم</button>'+
-      '<button type="button" class="btn outline" onclick="achAnswer(false)">لا</button>';
-  } else if(state==='yes'){
-    bar.innerHTML='<div>تم نشر إنجازك في جروب الدفعة ✅</div>'+
-      '<div class="muted" style="font-size:12px;margin-top:6px">تقدر تغيّر الاختيار من <a href="#" onclick="achReset();return false">هنا</a></div>';
-  } else {
-    bar.innerHTML='<div>الإنجاز محفوظ عندك ومش منشور في الجروب.</div>'+
-      '<div style="margin-top:10px"><button type="button" class="btn" onclick="achShareNow()">شارك إنجازي</button>'+
-      '<button type="button" class="btn outline" style="margin-inline-start:8px" onclick="achReset()">غيّر الإعداد</button></div>';
-  }
+  bar.innerHTML = posted
+    ? '<div style="margin-bottom:10px">إنجازك اتنشر في جروب الدفعة ✅</div>'+
+      '<button type="button" class="btn outline" onclick="achHide()">اخفي إنجازي</button>'
+    : '<div>تم إخفاء إنجازك من الجروب ومن الحالات ✅</div>';
 }
-function achGate(pct,ttl){
-  let ans=null; try{ ans=localStorage.getItem(achConsentKey()); }catch(e){}
-  if(ans==='yes'){ achShare(pct,ttl); achRender('yes',pct,ttl); return; }
-  if(ans==='no'){ achRender('no',pct,ttl); return; }
-  achRender('ask',pct,ttl);
-}
-function achAnswer(yes){
-  try{ localStorage.setItem(achConsentKey(), yes?'yes':'no'); }catch(e){}
-  const p=window.__achPending||{};
-  if(yes){ achShare(p.pct,p.ttl); achRender('yes',p.pct,p.ttl); }
-  else achRender('no',p.pct,p.ttl);
-}
-function achShareNow(){
-  const p=window.__achPending||{};
-  achShare(p.pct,p.ttl);
-  try{ localStorage.setItem(achConsentKey(),'yes'); }catch(e){}
-  achRender('yes',p.pct,p.ttl);
-}
-function achReset(){
-  try{ localStorage.removeItem(achConsentKey()); }catch(e){}
-  const p=window.__achPending||{};
-  achRender('ask',p.pct,p.ttl);
+async function achHide(){
+  const ids=window.__achIds||{};
+  try{
+    const db2=window.supabase.createClient('https://bouihbsnuuxqeityyrgl.supabase.co','sb_publishable_Ug3xBkJESfI973ZpOeXLFA_wjPoExD-');
+    if(ids.message_id) await db2.from('chat_room_messages').delete().eq('id',ids.message_id);
+    if(ids.status_id) await db2.from('chat_statuses').delete().eq('id',ids.status_id);
+  }catch(e){ console.warn('hide failed',e); }
+  try{ if(ids.dedupe) localStorage.removeItem(ids.dedupe); }catch(e){}
+  achRender(false);
 }
 function showExamResult(result,essayDelivery,essayGrades){
  essayDelivery=essayDelivery||'none';
@@ -2545,7 +2526,7 @@ function showExamResult(result,essayDelivery,essayGrades){
  if(isSuccess){
    try{
      const ttl=(activeExam&&activeExam.title)||((examCache||[]).find(x=>activeExam&&x.id===activeExam.__examId)||{}).title||'الامتحان';
-     achGate(pct,ttl);
+     achAuto(pct,ttl);
    }catch(e){console.warn('achievement gate failed',e);}
  }
  const _eid = activeExam && activeExam.__examId;

@@ -135,6 +135,7 @@
       <div class="who" onclick="openProfile(me)"><div class="nm">الدردشات</div><div class="sub" id="meSub">…</div></div>
       <button onclick="toggleTheme()" id="themeBtn" title="الوضع الليلي">☀️</button>
       <button onclick="openMembers()" title="الأعضاء">👥</button>
+      <button onclick="goHome()" title="الرئيسية" aria-label="الرئيسية">🏠</button>
     </div>
     <div class="list">
       <div class="statuses" id="statuses"></div>
@@ -704,6 +705,7 @@ async function checkPendingAchievement(){
 }
 
 function toggleInfo(){ alert(roomTitle()+"\n"+($("roomSub").textContent||"")); }
+function goHome(){ location.href="5-student.html"; }
 function backToList(){ if(channel){db.removeChannel(channel);channel=null;} $("chatScreen").classList.add("hidden"); $("listScreen").classList.remove("hidden"); loadStatuses(); loadRooms(); }
 
 boot();

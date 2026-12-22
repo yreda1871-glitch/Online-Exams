@@ -1377,7 +1377,7 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
   </div>
  </div>
  <div id="topUser" class="topuser hidden">
-  <button class="notif-btn" onclick="openMessages()" title="الرسائل" aria-label="الرسائل">
+  <button class="notif-btn" onclick="openUniversityChat()" title="شات الجامعة" aria-label="شات الجامعة">
    💬
    <span id="msgBadge" class="notif-dot"></span>
   </button>
@@ -2917,6 +2917,7 @@ function renderInbox(markRead){
  if(b){const on=('Notification' in window)&&Notification.permission==='granted'&&localStorage.getItem('daily_remind')==='1';b.classList.toggle('hidden',on)}
 }
 function esc2(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openUniversityChat(){ try{ localStorage.setItem("exam_student_code", (profile&&profile.student_code)||localStorage.getItem("exam_student_code")||""); }catch(e){} location.href="chat.html"; }
 function openMessages(){showPage('messages',null)}
 async function dailyEnableReminder(){
  if(!('Notification' in window)){toast('متصفحك لا يدعم الإشعارات.');return}

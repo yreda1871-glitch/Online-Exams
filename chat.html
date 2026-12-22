@@ -63,10 +63,14 @@
   .stk{font-size:62px;line-height:1.1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
   .stk .tm{font-size:10.5px;color:var(--muted);float:left;margin:0 6px 0 0}
   .stki img{width:112px;height:112px;display:block;border-radius:12px}
-  .comp{display:flex;align-items:center;gap:8px;background:var(--panel);padding:6px 8px;
-        padding-bottom:calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
-  .comp .box{flex:1;display:flex;align-items:center;gap:2px;background:var(--card);border-radius:24px;
-             padding:4px 8px;min-height:44px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .comp{display:flex;align-items:center;gap:8px;background:var(--panel);padding:8px 10px;
+        padding-bottom:calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+  .comp>.ic{flex:0 0 auto;background:none;border:0;font-size:20px;line-height:1;padding:6px;color:var(--muted);cursor:pointer}
+  .comp .mic{flex:0 0 44px}
+  .comp .mic.send{background:var(--accent)!important;color:#0b1c14!important;font-weight:800}
+  .comp .mic[hidden]{display:none!important}
+  .comp .box{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;background:var(--card);border-radius:24px;
+             padding:4px 12px;min-height:44px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
   .comp input[type=text]{flex:1;border:0;outline:0;font:inherit;font-size:15px;background:transparent;
              padding:6px 8px;min-width:0;color:var(--txt)}
   .comp .ic{background:none;border:0;font-size:19px;padding:4px 5px;cursor:pointer;color:var(--muted);line-height:1}
@@ -136,6 +140,7 @@
       <button onclick="toggleTheme()" id="themeBtn" title="الوضع الليلي">☀️</button>
       <button onclick="openMembers()" title="الأعضاء">👥</button>
       <button onclick="goHome()" title="الرئيسية" aria-label="الرئيسية">🏠</button>
+      <button onclick="goBackScreen()" title="رجوع" aria-label="رجوع">→</button>
     </div>
     <div class="list">
       <div class="statuses" id="statuses"></div>
@@ -156,13 +161,13 @@
     <div class="msgs" id="msgs"></div>
     <div class="compwrap">
       <div class="comp">
+        <button class="ic" onclick="toggleStickers()" aria-label="ملصقات">😊</button>
         <div class="box">
-          <button class="ic" onclick="toggleStickers()">😊</button>
           <input type="text" id="txt" placeholder="مراسلة" autocomplete="off">
-          <button class="ic" onclick="document.getElementById('fileIn').click()">📎</button>
-          <button class="ic" onclick="document.getElementById('camIn').click()">📷</button>
         </div>
-        <button class="mic" id="micBtn" onclick="toggleRec()">🎤</button>
+        <button class="ic" onclick="document.getElementById('fileIn').click()" aria-label="مرفق">📎</button>
+        <button class="mic send" id="sendBtn" onclick="sendTyped()" hidden aria-label="إرسال">➤</button>
+        <button class="mic" id="micBtn" onclick="toggleRec()" aria-label="تسجيل صوتي">🎤</button>
       </div>
       <div class="stickers hidden" id="stickerPanel"></div>
     </div>
@@ -378,8 +383,8 @@ function roomTitle(){
   return room.name||"فرقة أولى عربي";
 }
 function roomAvatar(){
-  if(room.kind==="private") return (room.dm_avatars&&room.dm_avatars[otherCode()])||room.avatar_url||"4-icon-512.png";
-  return room.avatar_url||"4-icon-512.png";
+  if(room.kind==="private") return avatarOf((room.dm_avatars&&room.dm_avatars[otherCode()])||room.avatar_url, roomTitle(), otherCode());
+  return avatarOf(room.avatar_url, room.name, "");
 }
 function otherCode(){
   const parts=String(room.dm_key||"").split("|");
@@ -430,7 +435,7 @@ function render(byMsg){
       inner=_sb.startsWith("img:")
         ? `<div class="stk stki" data-id="${m.id}"><img src="${STICKER_IMGS[_sb.slice(4)]||""}" alt="ملصق"><span class="tm">${timeOf(m.created_at)}${mine?' <span class="chk">✓✓</span>':""}</span></div>`
         : `<div class="stk" data-id="${m.id}">${esc(_sb||"🙂")}<span class="tm">${timeOf(m.created_at)}${mine?' <span class="chk">✓✓</span>':""}</span></div>`;
-      row.innerHTML=(mine?"":`<img class="av" src="${esc(m.sender_avatar||"4-icon-512.png")}" onclick="openProfileByCode('${esc(m.sender_code||"")}','${esc(m.sender_name||"")}','${esc(m.sender_avatar||"")}')">`)+inner;
+      row.innerHTML=(mine?"":`<img class="av" data-name="${esc(m.sender_name||"")}" data-code="${esc(m.sender_code||"")}" src="${esc(avatarOf(m.sender_avatar,m.sender_name,m.sender_code))}" onclick="openProfileByCode('${esc(m.sender_code||"")}','${esc(m.sender_name||"")}','${esc(m.sender_avatar||"")}')">`)+inner;
       box.appendChild(row); return;
     }
     if(!mine) inner+=`<div class="sn" style="color:${colorFor(m.sender_code)}" onclick="openProfileByCode('${esc(m.sender_code||"")}','${esc(m.sender_name||"")}','${esc(m.sender_avatar||"")}')">${esc(m.sender_name||"طالب")}${isVerified(m.sender_name)?BADGE:""}</div>`;
@@ -446,13 +451,39 @@ function render(byMsg){
     const rl=(byMsg[m.id]||[]);
     const rhtml=rl.length?`<div class="reacts">${[...new Set(rl)].map(e=>`<span>${e} ${rl.filter(x=>x===e).length>1?rl.filter(x=>x===e).length:""}</span>`).join("")}</div>`:"";
     inner+=`<span class="tm">${timeOf(m.created_at)}${mine?' <span class="chk">✓✓</span>':""}</span>`;
-    row.innerHTML=(mine?"":`<img class="av" src="${esc(m.sender_avatar||"4-icon-512.png")}" onclick="openProfileByCode('${esc(m.sender_code||"")}','${esc(m.sender_name||"")}','${esc(m.sender_avatar||"")}')">`)+
+    row.innerHTML=(mine?"":`<img class="av" data-name="${esc(m.sender_name||"")}" data-code="${esc(m.sender_code||"")}" src="${esc(avatarOf(m.sender_avatar,m.sender_name,m.sender_code))}" onclick="openProfileByCode('${esc(m.sender_code||"")}','${esc(m.sender_name||"")}','${esc(m.sender_avatar||"")}')">`)+
       `<div class="bub" data-id="${m.id}">${inner}${rhtml}</div>`;
     box.appendChild(row);
   });
   box.scrollTop=box.scrollHeight;
 }
 
+function initialsAvatar(name,code){
+  const raw=String(name||"").trim();
+  const ch=raw?raw.charAt(0):"؟";
+  const color=colorFor(code||name);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="48" fill="'+color+'"/><text x="48" y="63" font-size="44" font-family="Cairo,Tahoma,Arial" fill="#fff" text-anchor="middle">'+ch.replace(/[<>&]/g,"")+'</text></svg>';
+  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+function avatarOf(url,name,code){
+  const v=String(url||"").trim();
+  if(/^https?:\/\//i.test(v)||/^data:image\//i.test(v)) return v;
+  if(/^[\w.\-\/]+\.(png|jpe?g|webp|gif|svg)$/i.test(v)) return v;
+  return initialsAvatar(name,code);
+}
+document.addEventListener("error",function(e){
+  const t=e.target;
+  if(t&&t.tagName==="IMG"&&!t.dataset.fb){ t.dataset.fb="1"; t.src=initialsAvatar(t.dataset.name||"",t.dataset.code||""); }
+},true);
+function sendTyped(){
+  const el=$("txt"); const v=(el.value||"").trim(); if(!v) return;
+  el.value=""; toggleSendBtn(); send(v);
+}
+function toggleSendBtn(){
+  const b=document.getElementById("sendBtn"), t=document.getElementById("txt");
+  if(!b||!t) return; b.hidden=!(t.value||"").trim();
+}
+document.addEventListener("input",function(e){ if(e.target&&e.target.id==="txt") toggleSendBtn(); });
 function colorFor(code){
   const palette=["#e17076","#7bc862","#65aadd","#a695e7","#ee7aae","#faa774","#6ec9cb"];
   let h=0; for(const c of String(code||""))h=(h*31+c.charCodeAt(0))%997;
@@ -575,7 +606,7 @@ async function openMembers(){
   $("membersTitle").textContent="أعضاء الجروب ("+list.length+")";
   $("membersList").innerHTML=list.length?list.map(m=>`
     <div class="mrow">
-      <img src="${esc(m.avatar_url||"4-icon-512.png")}" onclick="openProfileByCode('${esc(m.student_code||"")}','${esc(m.full_name||"")}','${esc(m.avatar_url||"")}')">
+      <img data-name="${esc(m.full_name||"")}" data-code="${esc(m.student_code||"")}" src="${esc(avatarOf(m.avatar_url,m.full_name,m.student_code))}" onclick="openProfileByCode('${esc(m.student_code||"")}','${esc(m.full_name||"")}','${esc(m.avatar_url||"")}')">
       <div onclick="openProfileByCode('${esc(m.student_code||"")}','${esc(m.full_name||"")}','${esc(m.avatar_url||"")}')">
         <div class="nm">${esc(m.full_name||("طالب "+m.student_code))}${isVerified(m.full_name,m.verified)?BADGE:""}</div>
         <div class="sb">عضو في فرقة أولى عربي</div>
@@ -593,7 +624,7 @@ async function dmTo(code,name,avatar){
 }
 function openProfileByCode(code,name,avatar){
   profileTarget={code:code,name:name,avatar:avatar};
-  $("pfAv").src=avatar||"4-icon-512.png";
+  $("pfAv").src=avatarOf(avatar,name,code);
   $("pfName").innerHTML=esc(name||("طالب "+code))+(isVerified(name)?BADGE:"");
   $("pfMeta").textContent=String(code)===String(me.code)?"ده أنت":"طالب في فرقة أولى عربي";
   $("profileSheet").classList.remove("hidden");
@@ -613,7 +644,7 @@ function openRoomProfile(){
 async function loadStatuses(){
   const box=$("statuses");
   box.innerHTML=`<div class="st" onclick="openComposer()">
-      <div class="ring mine"><img src="${esc(me.avatar||"4-icon-512.png")}"></div><span>حالتي</span></div>`;
+      <div class="ring mine"><img data-name="${esc(me.name||"")}" data-code="${esc(me.code||"")}" src="${esc(avatarOf(me.avatar,me.name,me.code))}"></div><span>حالتي</span></div>`;
   const {data}=await db.from("chat_statuses").select("*").gt("expires_at",new Date().toISOString())
     .order("created_at",{ascending:false}).limit(40);
   const seen={};
@@ -621,7 +652,7 @@ async function loadStatuses(){
   const rows=Object.values(seen).filter(s=>String(s.student_code)!==String(me.code));
   rows.forEach(s=>{
     const d=document.createElement("div"); d.className="st";
-    d.innerHTML=`<div class="ring ${s.kind==='achievement'?'gold':''}"><img src="${esc(s.avatar_url||"4-icon-512.png")}"></div>
+    d.innerHTML=`<div class="ring ${s.kind==='achievement'?'gold':''}"><img data-name="${esc(s.full_name||"")}" data-code="${esc(s.student_code||"")}" src="${esc(avatarOf(s.avatar_url,s.full_name,s.student_code))}"></div>
       <span>${esc((s.full_name||"").split(" ")[0]||"طالب")}</span>`;
     d.onclick=()=>openViewer(s.student_code);
     box.appendChild(d);
@@ -706,6 +737,25 @@ async function checkPendingAchievement(){
 
 function toggleInfo(){ alert(roomTitle()+"\n"+($("roomSub").textContent||"")); }
 function goHome(){ location.href="5-student.html"; }
+function goBackScreen(){
+  try{
+    if(history.length>1){ history.back(); return; }
+  }catch(e){}
+  location.replace("5-student.html");
+}
+/* زر الرجوع في الأندرويد: يرجّع جوه الشات بدل ما يقفل التطبيق */
+try{ history.pushState({chatApp:1},""); }catch(e){}
+window.addEventListener("popstate",function(){
+  const cs=document.getElementById("chatScreen");
+  const inRoom=cs && !cs.classList.contains("hidden");
+  if(inRoom){
+    backToList();
+    try{ history.pushState({chatApp:1},""); }catch(e){}
+  } else {
+    location.replace("5-student.html");
+  }
+});
+
 function backToList(){ if(channel){db.removeChannel(channel);channel=null;} $("chatScreen").classList.add("hidden"); $("listScreen").classList.remove("hidden"); loadStatuses(); loadRooms(); }
 
 boot();

@@ -16,13 +16,13 @@
 <link rel="icon" href="3-icon-192.png">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
+  html,body{min-height:100%}
   body{
     font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;
     background:
       radial-gradient(120% 80% at 50% -10%, #16345F 0%, #0D2B56 42%, #0A1B33 100%);
-    color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;
-    padding:28px 20px calc(28px + env(safe-area-inset-bottom));
+    color:#fff;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;
+    padding:34px 20px calc(30px + env(safe-area-inset-bottom));
     -webkit-font-smoothing:antialiased;
   }
   .card{width:100%;max-width:420px;text-align:center}
@@ -38,7 +38,7 @@
   }
   .btn{
     display:flex;align-items:center;justify-content:center;gap:10px;
-    width:100%;margin-top:30px;padding:18px 22px;border-radius:18px;text-decoration:none;
+    width:100%;margin-top:26px;padding:18px 22px;border-radius:18px;text-decoration:none;
     background:linear-gradient(180deg,#E7C55A 0%,#D4AF37 100%);
     color:#0A1B33;font-size:19px;font-weight:800;letter-spacing:.2px;
     box-shadow:0 14px 30px rgba(212,175,55,.30);
@@ -46,9 +46,41 @@
   }
   .btn:active{transform:translateY(1px);box-shadow:0 8px 20px rgba(212,175,55,.26)}
   .btn svg{width:22px;height:22px;flex:0 0 auto}
-  .meta{margin-top:14px;font-size:12.5px;color:#7C93B5;line-height:1.9}
+  .stats{
+    margin-top:16px;display:flex;align-items:center;justify-content:center;
+    gap:9px;flex-wrap:wrap;font-size:13px;color:#A9C0E0;
+  }
+  .stats .stars{color:#E7C55A;font-size:15px;letter-spacing:2px}
+  .stats b{color:#fff;font-size:14.5px}
+  .stats .sep{color:#3f5373}
   .note{margin-top:16px;font-size:13px;line-height:1.95;color:#C7D6EC;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:12px 14px}
-  .foot{margin-top:34px;font-size:11.5px;color:#5C7291}
+  .rate{margin-top:22px;text-align:right;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:18px;padding:16px 14px}
+  .rate h2,.reviews h2{font-size:16px;font-weight:800;margin-bottom:12px}
+  .stars-input{display:flex;gap:8px;justify-content:flex-start;margin-bottom:12px;direction:ltr}
+  .stars-input button{background:none;border:0;font-size:27px;line-height:1;color:#3c4a63;cursor:pointer;padding:0;font-family:inherit}
+  .stars-input button.on{color:#E7C55A}
+  .rate input,.rate textarea{
+    width:100%;background:#0A1B33;border:1px solid rgba(255,255,255,.14);color:#fff;
+    border-radius:12px;padding:11px 12px;font-family:inherit;font-size:14px;margin-bottom:10px;
+  }
+  .rate textarea{min-height:76px;resize:vertical}
+  .rate .send{
+    width:100%;padding:13px;border-radius:14px;border:0;
+    background:linear-gradient(180deg,#E7C55A,#D4AF37);color:#0A1B33;
+    font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;
+  }
+  .rate .send[disabled]{opacity:.6}
+  .msg{margin-top:9px;font-size:12.5px;color:#A9C0E0;min-height:18px}
+  .reviews{margin-top:26px;text-align:right}
+  .rev{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .rev .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+  .rev .nm{font-weight:700;font-size:14px}
+  .rev .st{color:#E7C55A;font-size:13px;letter-spacing:1px;white-space:nowrap}
+  .rev .tx{font-size:13px;line-height:1.9;color:#C7D6EC;white-space:pre-wrap;word-break:break-word}
+  .rev .dt{font-size:11px;color:#6d84a5;margin-top:6px}
+  .empty{font-size:13px;color:#8fa6c4;text-align:center;padding:10px 0}
+  #rmore{height:1px}
+  .foot{margin-top:30px;font-size:11.5px;color:#5C7291}
 </style>
 </head>
 <body>
@@ -64,10 +96,35 @@
       <span>تحميل التطبيق</span>
     </a>
 
+    <div class="stats">
+      <span class="stars" id="stars">★★★★★</span>
+      <b id="avg">—</b>
+      <span id="rcount">(بدون تقييمات)</span>
+      <span class="sep">·</span>
+      <span><b id="dlcount">0</b> تحميل</span>
+    </div>
+
     <p class="note">التطبيق اتحدّث لنسخة 1.4. لو عندك النسخة القديمة امسحها من التليفون الأول ونزّل الجديدة من نفس اللينك. درجاتك ورسايلك ومكتبتك مش هتتأثر، بس هتحتاج تدخّل كودك تاني.</p>
 
-    <p class="meta">نسخة 1.4 · أندرويد 6.0 وأحدث · 2.0 ميجابايت</p>
+    <section class="rate">
+      <h2>قيّم التطبيق</h2>
+      <div class="stars-input" id="starsInput">
+        <button type="button">★</button><button type="button">★</button><button type="button">★</button><button type="button">★</button><button type="button">★</button>
+      </div>
+      <input id="rname" type="text" maxlength="40" placeholder="اسمك" autocomplete="off">
+      <textarea id="rbody" maxlength="600" placeholder="اكتب رأيك في التطبيق (اختياري)"></textarea>
+      <button class="send" id="rsubmit" type="button">إرسال التقييم</button>
+      <p class="msg" id="rmsg"></p>
+    </section>
+
+    <section class="reviews">
+      <h2>تقييمات الطلبة</h2>
+      <div id="rlist"></div>
+      <div id="rmore"></div>
+    </section>
+
     <p class="foot">© 2026 منصة الامتحانات الجامعية</p>
   </main>
+  <script src="app-reviews.js"></script>
 </body>
 </html>

@@ -2,66 +2,62 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>تحميل تطبيق منصة الامتحانات</title>
-<meta name="theme-color" content="#0D2B56">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>تحميل تطبيق منصة الامتحانات الجامعية</title>
+<meta name="theme-color" content="#0A1B33">
+<meta name="description" content="حمّل تطبيق منصة الامتحانات الجامعية: امتحاناتك، نتايجك، مكتبتك، وشرح المواد في تطبيق واحد.">
 <link rel="icon" href="3-icon-192.png">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
   body{
-    font-family:Cairo,Tahoma,Arial,sans-serif;
-    background:radial-gradient(circle at 50% 0%,#16407a 0%,#0D2B56 45%,#071933 100%);
+    font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;
+    background:
+      radial-gradient(120% 80% at 50% -10%, #16345F 0%, #0D2B56 42%, #0A1B33 100%);
     color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;
-    padding:28px 18px;text-align:center;
+    padding:28px 20px calc(28px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
   }
-  .card{width:100%;max-width:430px}
-  .logo{
-    width:104px;height:104px;border-radius:26px;display:block;margin:0 auto 20px;
-    box-shadow:0 14px 34px rgba(0,0,0,.45);background:#0D2B56;
+  .card{width:100%;max-width:420px;text-align:center}
+  .icon{
+    width:112px;height:112px;border-radius:28px;display:block;margin:0 auto 22px;
+    background:#0D2B56;object-fit:cover;
+    box-shadow:0 18px 40px rgba(0,0,0,.45), 0 0 0 3px rgba(212,175,55,.55);
   }
-  h1{font-size:23px;font-weight:800;line-height:1.45;margin-bottom:8px}
-  .sub{font-size:14px;color:#B9CBE6;line-height:1.8;margin-bottom:26px}
+  h1{font-size:24px;font-weight:800;line-height:1.45;letter-spacing:.1px}
+  .tag{
+    margin-top:10px;font-size:14.5px;line-height:1.9;color:#A9C0E0;font-weight:500;
+    max-width:340px;margin-inline:auto;
+  }
   .btn{
     display:flex;align-items:center;justify-content:center;gap:10px;
-    width:100%;padding:17px 20px;border-radius:16px;text-decoration:none;
-    background:linear-gradient(180deg,#1FA463,#15834E);color:#fff;
-    font-size:18px;font-weight:800;letter-spacing:.2px;
-    box-shadow:0 12px 26px rgba(21,131,78,.42);
+    width:100%;margin-top:30px;padding:18px 22px;border-radius:18px;text-decoration:none;
+    background:linear-gradient(180deg,#E7C55A 0%,#D4AF37 100%);
+    color:#0A1B33;font-size:19px;font-weight:800;letter-spacing:.2px;
+    box-shadow:0 14px 30px rgba(212,175,55,.30);
+    transition:transform .15s ease, box-shadow .15s ease;
   }
-  .btn:active{transform:translateY(1px)}
-  .meta{font-size:12.5px;color:#8FA8CC;margin-top:12px}
-  .steps{
-    margin-top:26px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
-    border-radius:16px;padding:16px 18px;text-align:right;
-  }
-  .steps h2{font-size:14px;font-weight:700;color:#DCE8F8;margin-bottom:10px}
-  .steps ol{padding-inline-start:18px}
-  .steps li{font-size:13.5px;color:#B9CBE6;line-height:1.95}
-  .foot{margin-top:22px;font-size:11.5px;color:#6F88AD;line-height:1.9}
+  .btn:active{transform:translateY(1px);box-shadow:0 8px 20px rgba(212,175,55,.26)}
+  .btn svg{width:22px;height:22px;flex:0 0 auto}
+  .meta{margin-top:14px;font-size:12.5px;color:#7C93B5;line-height:1.9}
+  .foot{margin-top:34px;font-size:11.5px;color:#5C7291}
 </style>
 </head>
 <body>
   <main class="card">
-    <img class="logo" src="4-icon-512.png" alt="شعار المنصة">
-    <h1>تطبيق منصة الامتحانات الجامعية</h1>
-    <p class="sub">نزّل التطبيق مرة واحدة، وهتفتح منه المنصة على طول — من غير متصفح ومن غير ما تكتب اللينك كل مرة.</p>
+    <img class="icon" src="4-icon-512.png" alt="شعار منصة الامتحانات الجامعية" width="112" height="112">
+    <h1>منصة الامتحانات الجامعية</h1>
+    <p class="tag">امتحاناتك ونتايجك ومكتبتك وشرح المواد — كل حاجة في تطبيق واحد.</p>
 
     <a class="btn" href="OnlineExams-1.3.apk" download>
-      <span>⬇</span><span>تحميل التطبيق</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/>
+      </svg>
+      <span>تحميل التطبيق</span>
     </a>
-    <p class="meta">نسخة 1.3 · أندرويد 6.0 وأحدث · حجم الملف 2.4 ميجا · أيقونة دائرية وإشعارات فورية</p>
 
-    <section class="steps">
-      <h2>خطوات التثبيت</h2>
-      <ol>
-        <li>اضغط «تحميل التطبيق» واستنى التحميل يخلص.</li>
-        <li>افتح الملف من الإشعارات أو من مجلد التنزيلات.</li>
-        <li>لو ظهرت رسالة «التثبيت من مصادر غير معروفة»، اختار «السماح» مرة واحدة.</li>
-        <li>بعد التثبيت هتلاقي أيقونة المنصة على الشاشة — افتحها وسجّل دخولك عادي، والشات الجماعي من زر ⋮ تحت.</li>
-      </ol>
-    </section>
-
-    <p class="foot">التطبيق بيحتاج إنترنت. لو التحميل وقف، جرّب من متصفح Chrome.</p>
+    <p class="meta">نسخة 1.3 · أندرويد 6.0 وأحدث · 2.4 ميجابايت</p>
+    <p class="foot">© 2026 منصة الامتحانات الجامعية</p>
   </main>
 </body>
 </html>

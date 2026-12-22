@@ -32,7 +32,7 @@
     background:radial-gradient(60% 60% at 50% 0%, rgba(120,180,255,.20), transparent 70%);}
   .card{width:100%;max-width:420px;text-align:center;position:relative;z-index:1}
   .crest{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:14px}
-  .laurel{width:34px;height:92px;flex:0 0 auto}
+  .laurel{width:38px;height:104px;flex:0 0 auto}
   .laurel.r{transform:scaleX(-1)}
   .logo{width:104px;height:104px;border-radius:26px;padding:3px;flex:0 0 auto;
     background:linear-gradient(160deg,#ffe08a,#d9a72f 55%,#a9781a);
@@ -44,7 +44,9 @@
   .orn i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
   .orn .cap{width:20px;height:20px;opacity:.9}
   .tag{font-size:14px;line-height:1.95;color:var(--dim);font-weight:500;max-width:340px;margin:0 auto}
-  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:20px;
+  .btn-wrap{position:relative;margin-top:20px}
+  .btn-wrap::before{content:"";position:absolute;inset:-18px -10px;background:radial-gradient(50% 60% at 50% 50%, rgba(240,200,90,.28), transparent 70%);pointer-events:none}
+  .btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:0;
     padding:17px 20px;border-radius:16px;text-decoration:none;color:#3a2a06;font-size:19px;font-weight:800;
     background:linear-gradient(180deg,#ffe08a 0%,#f0c85a 45%,#d9a72f 100%);
     box-shadow:0 14px 30px rgba(217,167,47,.32),inset 0 1px 0 rgba(255,255,255,.55);
@@ -74,7 +76,7 @@
   .tick svg{width:22px;height:22px;color:#bcd2ee;display:block;margin:0 auto 6px}
   .tick .ck{position:absolute;top:-2px;left:calc(50% - 2px);width:13px;height:13px;border-radius:50%;
     background:#5fd08a;padding:2px;color:#0a1b33}
-  .tick span.t{display:block;font-size:11.5px;line-height:1.7;color:#cfe0f4;font-weight:600}
+  .tick span.t{display:block;font-size:11.5px;line-height:1.65;color:#cfe0f4;font-weight:600}
   .rate .stars-input{display:flex;gap:8px;justify-content:center;margin:4px 0 14px;direction:ltr}
   .stars-input button{background:none;border:0;font-size:29px;line-height:1;color:#3a4d6b;cursor:pointer;padding:0;font-family:inherit;transition:transform .1s}
   .stars-input button.on{color:var(--gold);text-shadow:0 0 14px rgba(240,200,90,.45)}
@@ -108,16 +110,16 @@
 <body>
   <main class="card">
     <div class="crest">
-      <svg class="laurel" viewBox="0 0 44 120" aria-hidden="true"><g fill="#8fa9cc" opacity=".5"><path d="M22 116C13 88 13 46 26 8" fill="none" stroke="#8fa9cc" stroke-width="2" opacity=".7"/><ellipse cx="14.0" cy="112.0" rx="5.4" ry="9.5" transform="rotate(-35 14.0 112.0)"/><ellipse cx="16.2" cy="96.0" rx="5.1" ry="9.1" transform="rotate(-23 16.2 96.0)"/><ellipse cx="18.0" cy="80.0" rx="4.9" ry="8.6" transform="rotate(-12 18.0 80.0)"/><ellipse cx="19.3" cy="64.0" rx="4.6" ry="8.2" transform="rotate(0 19.3 64.0)"/><ellipse cx="20.0" cy="48.0" rx="4.3" ry="7.8" transform="rotate(12 20.0 48.0)"/><ellipse cx="19.8" cy="32.0" rx="4.1" ry="7.3" transform="rotate(23 19.8 32.0)"/><ellipse cx="18.9" cy="16.0" rx="3.8" ry="6.9" transform="rotate(35 18.9 16.0)"/></g></svg>
+      <svg class="laurel" viewBox="0 0 46 128" aria-hidden="true"><g fill="#93aecd" opacity=".55"><path d="M24 124C13 92 13 46 28 4" fill="none" stroke="#93aecd" stroke-width="2.2" opacity=".6"/><ellipse cx="16.0" cy="118.0" rx="7.2" ry="11.5" transform="rotate(-48 16.0 118.0)"/><ellipse cx="18.4" cy="103.7" rx="6.9" ry="11.0" transform="rotate(-34 18.4 103.7)"/><ellipse cx="20.4" cy="89.4" rx="6.6" ry="10.5" transform="rotate(-21 20.4 89.4)"/><ellipse cx="22.0" cy="75.1" rx="6.3" ry="10.0" transform="rotate(-7 22.0 75.1)"/><ellipse cx="22.9" cy="60.9" rx="5.9" ry="9.6" transform="rotate(7 22.9 60.9)"/><ellipse cx="22.9" cy="46.6" rx="5.6" ry="9.1" transform="rotate(21 22.9 46.6)"/><ellipse cx="22.2" cy="32.3" rx="5.3" ry="8.6" transform="rotate(34 22.2 32.3)"/><ellipse cx="20.7" cy="18.0" rx="5.0" ry="8.1" transform="rotate(48 20.7 18.0)"/></g></svg>
       <div class="logo"><img src="3-icon-192.png" width="98" height="98" alt="شعار منصة الامتحانات الجامعية"></div>
-      <svg class="laurel r" viewBox="0 0 44 120" aria-hidden="true"><g fill="#8fa9cc" opacity=".5"><path d="M22 116C13 88 13 46 26 8" fill="none" stroke="#8fa9cc" stroke-width="2" opacity=".7"/><ellipse cx="14.0" cy="112.0" rx="5.4" ry="9.5" transform="rotate(-35 14.0 112.0)"/><ellipse cx="16.2" cy="96.0" rx="5.1" ry="9.1" transform="rotate(-23 16.2 96.0)"/><ellipse cx="18.0" cy="80.0" rx="4.9" ry="8.6" transform="rotate(-12 18.0 80.0)"/><ellipse cx="19.3" cy="64.0" rx="4.6" ry="8.2" transform="rotate(0 19.3 64.0)"/><ellipse cx="20.0" cy="48.0" rx="4.3" ry="7.8" transform="rotate(12 20.0 48.0)"/><ellipse cx="19.8" cy="32.0" rx="4.1" ry="7.3" transform="rotate(23 19.8 32.0)"/><ellipse cx="18.9" cy="16.0" rx="3.8" ry="6.9" transform="rotate(35 18.9 16.0)"/></g></svg>
+      <svg class="laurel r" viewBox="0 0 46 128" aria-hidden="true"><g fill="#93aecd" opacity=".55"><path d="M24 124C13 92 13 46 28 4" fill="none" stroke="#93aecd" stroke-width="2.2" opacity=".6"/><ellipse cx="16.0" cy="118.0" rx="7.2" ry="11.5" transform="rotate(-48 16.0 118.0)"/><ellipse cx="18.4" cy="103.7" rx="6.9" ry="11.0" transform="rotate(-34 18.4 103.7)"/><ellipse cx="20.4" cy="89.4" rx="6.6" ry="10.5" transform="rotate(-21 20.4 89.4)"/><ellipse cx="22.0" cy="75.1" rx="6.3" ry="10.0" transform="rotate(-7 22.0 75.1)"/><ellipse cx="22.9" cy="60.9" rx="5.9" ry="9.6" transform="rotate(7 22.9 60.9)"/><ellipse cx="22.9" cy="46.6" rx="5.6" ry="9.1" transform="rotate(21 22.9 46.6)"/><ellipse cx="22.2" cy="32.3" rx="5.3" ry="8.6" transform="rotate(34 22.2 32.3)"/><ellipse cx="20.7" cy="18.0" rx="5.0" ry="8.1" transform="rotate(48 20.7 18.0)"/></g></svg>
     </div>
 
     <h1>منصة الامتحانات الجامعية</h1>
     <div class="orn"><i></i><svg class="cap" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4 2 9l10 5 10-5-10-5zm0 7.6L4.7 8.2 12 4.6l7.3 3.6L12 11.6zM6 12.4V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.6l-2 1v2.4c0 .8-1.7 1.6-4 1.6s-4-.8-4-1.6v-2.4l-2-1z"/></svg><i></i></div>
     <p class="tag">امتحاناتك ونتايجك ومكتبتك وشرح المواد — كل حاجة في تطبيق واحد.</p>
 
-    <a class="btn" href="OnlineExams-1.4.apk" download><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/></svg><span>تحميل التطبيق</span></a>
+    <div class="btn-wrap"><a class="btn" href="OnlineExams-1.4.apk" download><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/></svg><span>تحميل التطبيق</span></a></div>
 
     <div class="strip">
       <span class="s"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/></svg><b id="dlcount">٠</b> تحميل</span>
@@ -131,9 +133,9 @@
       <div class="head"><span class="bar"></span><h2>التطبيق تحدّث لنسخة 1.4</h2><span class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4h-4"/></svg></span></div>
       <p>لو عندك النسخة القديمة امسحها من التليفون الأول ونزّل الجديدة من نفس اللينك. درجاتك ورسايلك ومكتبتك مش هتتأثر، بس هتحتاج تدخّل كودك تاني.</p>
       <div class="ticks">
-        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13 6 9z"/><path d="M10 18a2 2 0 0 0 4 0"/></svg><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#0a1b33" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg><span class="t">إشعارات أوقات الصلاة، شغالة من غير إنترنت</span></div>
-        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#0a1b33" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg><span class="t">إشعار فوري للامتحان الجديد والرسايل</span></div>
-        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#0a1b33" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg><span class="t">بيفتح على المنصة على طول وزر رجوع مظبوط</span></div>
+        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13 6 9z"/><path d="M10 18a2 2 0 0 0 4 0"/></svg><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#0a1b33" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg><span class="t">إشعارات الصلاة<br>من غير إنترنت</span></div>
+        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#0a1b33" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg><span class="t">إشعار فوري<br>للامتحانات والرسايل</span></div>
+        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#0a1b33" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg><span class="t">بيفتح على المنصة<br>على طول</span></div>
       </div>
     </section>
 

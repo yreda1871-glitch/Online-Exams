@@ -2662,6 +2662,20 @@ async function loadLibrary(){
  renderBookCards();
  if(window.__pointBook)setTimeout(spotNewBook,500);
 }
+function driveFileId(u){const m=String(u||"").match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([A-Za-z0-9_-]{10,})/);return m?m[1]:"";}
+function libVideoModal(url,title){
+  closeLibVideo();
+  const id=driveFileId(url);
+  const inner=id
+    ? `<iframe src="https://drive.google.com/file/d/${id}/preview" allow="autoplay;fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>`
+    : `<video controls playsinline preload="metadata" src="${esc(url)}" style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video>`;
+  const m=document.createElement("div"); m.id="libVideoModal";
+  m.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px";
+  m.innerHTML=`<div style="width:100%;max-width:920px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;margin-bottom:10px"><b style="font-size:15px">${esc(title||"فيديو")}</b><button type="button" onclick="closeLibVideo()" style="background:none;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer">✕</button></div><div style="position:relative;padding-top:56.25%;background:#000;border-radius:14px;overflow:hidden">${inner}</div></div>`;
+  m.addEventListener("click",e=>{ if(e.target===m) closeLibVideo(); });
+  document.body.appendChild(m);
+}
+function closeLibVideo(){ const m=document.getElementById("libVideoModal"); if(m) m.remove(); }
 function renderBookCards(){
  const box = document.getElementById('libraryList');
  const all = libraryCache || [];
@@ -2674,9 +2688,11 @@ function renderBookCards(){
   <article class="book-card" data-book-id="${esc(b.id)}">
    <h3 class="book-card-title">${esc(b.title)}</h3>
    <img src="${esc(b.cover_url)}" alt="${esc(b.title)}" class="book-card-cover" loading="lazy">
-   <button onclick="downloadPdf('${esc(b.pdf_url)}', '${esc(b.title)}.pdf')" class="btn book-card-btn">
+   ${b.video_url
+     ? `<button onclick="libVideoModal('${esc(b.video_url)}', '${esc(b.title)}')" class="btn book-card-btn"><span>▶️</span> شاهد الفيديو</button>`
+     : `<button onclick="downloadPdf('${esc(b.pdf_url)}', '${esc(b.title)}.pdf')" class="btn book-card-btn">
     <span>📥</span> تحميل الكتاب
-   </button>
+   </button>`}
   </article>
  `;
  box.innerHTML = groupedCards('library', all, list, cardFor, 'لا توجد كتب لهذه المادة حالياً.');
@@ -2730,7 +2746,7 @@ function renderLessonCards(){
  const cardFor=(l)=>{
    const i=all.indexOf(l);
    const pct=lessonProgressPercent(l),done=!!l.completed;
-   return `<article class="lesson-card" onclick="openTeachingLesson(${i})"><div class="lesson-video-cover">${l.lesson_type==='video'&&l.video_url?`<button class="dl-mini" type="button" title="تحميل الفيديو" onclick="event.stopPropagation();downloadLessonVideo({url:teachingLessonsCache[${i}].video_url,title:teachingLessonsCache[${i}].title})">⬇️</button>`:''}<span class="lesson-play">▶</span><span class="lesson-video-label">${l.lesson_type==='video'?'▶ درس فيديو':'▶ شرح تفاعلي · '+Number(l.total_sections||l.sections_count||0)+' أجزاء'}</span></div><div class="lesson-card-content"><h3>${esc(l.title||'درس بدون عنوان')}</h3><p>${esc(l.description||'شرح مبسط بالصوت والصورة مع تدريبات بعد كل جزء.')}</p>${l.lesson_type==='video'?'':'<div class="lesson-progress"><span style="width:'+pct+'%"></span></div><small class="muted">'+Number(l.completed_sections||0)+' من '+Number(l.total_sections||l.sections_count||0)+' أجزاء · '+pct+'%</small>'}<div class="lesson-actions"><button class="btn small" type="button">${done?'▶ مراجعة الدرس':'▶ شاهد الدرس'}</button>${done?'<span class="badge">مكتمل ✓</span>':''}</div></div></article>`;
+   return `<article class="lesson-card" onclick="openTeachingLesson(${i})"><div class="lesson-video-cover">${l.lesson_type==='video'&&l.video_url&&!driveFileId(l.video_url)?`<button class="dl-mini" type="button" title="تحميل الفيديو" onclick="event.stopPropagation();downloadLessonVideo({url:teachingLessonsCache[${i}].video_url,title:teachingLessonsCache[${i}].title})">⬇️</button>`:''}<span class="lesson-play">▶</span><span class="lesson-video-label">${l.lesson_type==='video'?'▶ درس فيديو':'▶ شرح تفاعلي · '+Number(l.total_sections||l.sections_count||0)+' أجزاء'}</span></div><div class="lesson-card-content"><h3>${esc(l.title||'درس بدون عنوان')}</h3><p>${esc(l.description||'شرح مبسط بالصوت والصورة مع تدريبات بعد كل جزء.')}</p>${l.lesson_type==='video'?'':'<div class="lesson-progress"><span style="width:'+pct+'%"></span></div><small class="muted">'+Number(l.completed_sections||0)+' من '+Number(l.total_sections||l.sections_count||0)+' أجزاء · '+pct+'%</small>'}<div class="lesson-actions"><button class="btn small" type="button">${done?'▶ مراجعة الدرس':'▶ شاهد الدرس'}</button>${done?'<span class="badge">مكتمل ✓</span>':''}</div></div></article>`;
   
  };
  box.innerHTML=groupedCards('lessons',all,list,cardFor,'لا توجد دروس لهذه المادة حاليًا.');
@@ -2790,7 +2806,7 @@ async function openTeachingLesson(index){
   if(activeTeachingData.lesson_type==='video') {
    const videoUrl=activeTeachingData.video_url||lesson.video_url||'';
    if(!videoUrl)throw new Error('رابط الفيديو غير متوفر لهذا الدرس');
-   player.innerHTML=`<div class="lesson-player"><div class="lesson-player-head"><div class="lesson-teacher">🎬</div><div><h2 style="margin:0 0 5px">${esc(activeTeachingData.title||lesson.title||'درس فيديو')}</h2><small>مشاهدة الدرس</small></div></div><div class="lesson-player-body"><p>${esc(activeTeachingData.description||'')}</p><video controls playsinline preload="metadata" style="width:100%;max-height:70vh;border-radius:14px;background:#000" src="${esc(videoUrl)}">المتصفح لا يدعم تشغيل الفيديو.</video><div class="lesson-actions"><button id="lessonDlBtn" class="btn green lesson-dl" onclick="downloadLessonVideo()">⬇️ تحميل الفيديو</button><button class="btn light" onclick="closeTeachingPlayer()">العودة للدروس</button></div></div></div>`;
+   player.innerHTML=`<div class="lesson-player"><div class="lesson-player-head"><div class="lesson-teacher">🎬</div><div><h2 style="margin:0 0 5px">${esc(activeTeachingData.title||lesson.title||'درس فيديو')}</h2><small>مشاهدة الدرس</small></div></div><div class="lesson-player-body"><p>${esc(activeTeachingData.description||'')}</p>${driveFileId(videoUrl)?`<div style="position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000"><iframe src="https://drive.google.com/file/d/${driveFileId(videoUrl)}/preview" allow="autoplay;fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>`:`<video controls playsinline preload="metadata" style="width:100%;max-height:70vh;border-radius:14px;background:#000" src="${esc(videoUrl)}">المتصفح لا يدعم تشغيل الفيديو.</video>`}<div class="lesson-actions">${driveFileId(videoUrl)?"":`<button id="lessonDlBtn" class="btn green lesson-dl" onclick="downloadLessonVideo()">⬇️ تحميل الفيديو</button>`}<button class="btn light" onclick="closeTeachingPlayer()">العودة للدروس</button></div></div></div>`;
    activeLessonVideo={url:videoUrl,title:activeTeachingData.title||lesson.title||'درس'};
   } else { renderTeachingSection(); }
   player.scrollIntoView({behavior:'smooth',block:'start'});

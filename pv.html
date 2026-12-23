@@ -2,6 +2,7 @@
 <body>
 <script>
 fetch('chat.html?v='+Date.now()).then(function(r){return r.text()}).then(function(html){
+  html = html.replace('<script src="gate.js"></script>','');
   html = html.replace('\nboot();', '\n/* preview: boot disabled */');
   var f=document.createElement('iframe');
   f.id='f'; f.style.cssText='width:390px;height:780px;border:0;display:block;margin:0 auto';

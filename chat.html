@@ -128,6 +128,33 @@
   .viewer .vf{padding:16px 20px calc(24px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center}
   .viewer input{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;
                 border-radius:22px;padding:11px 16px;font-family:inherit;font-size:14px;outline:none}
+  /* ===== bottom nav (WhatsApp style) ===== */
+  :root{--navh:60px}
+  #listScreen,#chatScreen,#paneUpdates,#paneGroups,#paneCalls,#paneYou{
+    box-sizing:border-box;padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom))}
+  .comp{padding-bottom:8px}
+  .bnav{position:fixed;inset-inline:0;bottom:0;z-index:45;display:flex;align-items:center;
+    background:var(--card);border-top:1px solid var(--line);
+    height:calc(var(--navh) + env(safe-area-inset-bottom));
+    padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-sizing:border-box}
+  .bnav button{flex:1 1 0;min-width:0;background:none;border:0;padding:0;font-family:inherit;cursor:pointer;color:var(--muted)}
+  .bnav .p{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 9px;border-radius:16px}
+  .bnav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;
+    stroke-linecap:round;stroke-linejoin:round;display:block}
+  .bnav .lb{font-size:11px;font-weight:600;line-height:1;white-space:nowrap}
+  .bnav .navav{width:23px;height:23px;border-radius:50%;object-fit:cover;background:#2A3942;display:block}
+  .bnav button.on{color:#D9FDD3}
+  .bnav button.on .p{background:#1F4B3F}
+  body:not(.dark) .bnav button.on{color:#075E54}
+  body:not(.dark) .bnav button.on .p{background:#D9FDD3}
+  .cicon{width:44px;height:44px;border-radius:50%;background:var(--panel);display:flex;
+    align-items:center;justify-content:center;font-size:19px;flex:0 0 auto}
+  .empty{padding:26px 18px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.7}
+  .youwrap{display:flex;flex-direction:column;align-items:center;padding:26px 18px}
+  .youav{width:104px;height:104px;border-radius:50%;object-fit:cover;background:#2A3942}
+  .youname{font-size:18px;font-weight:700;margin:12px 0 18px;color:var(--txt)}
+  .ybtn{width:100%;max-width:340px;margin:6px 0;padding:13px;border-radius:14px;border:1px solid var(--line);
+    background:var(--panel);color:var(--txt);font-family:inherit;font-size:14.5px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -173,6 +200,58 @@
     <input type="file" id="fileIn" class="hidden" onchange="sendFile(this,false)">
     <input type="file" id="camIn" accept="image/*" capture="environment" class="hidden" onchange="sendFile(this,true)">
   </div>
+
+  <!-- panes -->
+  <div id="paneUpdates" class="app hidden">
+    <div class="hdr">
+      <div class="who"><div class="nm">التحديثات</div><div class="sub">حالات زمايلك</div></div>
+      <button onclick="openComposer()" title="حالة جديدة" aria-label="حالة جديدة">＋</button>
+    </div>
+    <div class="list">
+      <div class="chatrow" onclick="openComposer()"><img id="updAv" src="4-icon-512.png" alt="">
+        <div class="c"><div class="n">حالتي</div><div class="p">اضغط لإضافة تحديث</div></div></div>
+      <div id="updList"></div>
+    </div>
+  </div>
+
+  <div id="paneGroups" class="app hidden">
+    <div class="hdr"><div class="who"><div class="nm">المجتمعات</div><div class="sub">مجتمعات فرقتك</div></div></div>
+    <div class="list"><div id="grpList"></div></div>
+  </div>
+
+  <div id="paneCalls" class="app hidden">
+    <div class="hdr"><div class="who"><div class="nm">المكالمات</div><div class="sub">آخر المكالمات</div></div></div>
+    <div class="list"><div id="callList"></div></div>
+  </div>
+
+  <div id="paneYou" class="app hidden">
+    <div class="hdr"><div class="who"><div class="nm">أنت</div></div></div>
+    <div class="list youwrap">
+      <img id="youAv" class="youav" src="4-icon-512.png" alt="">
+      <div id="youName" class="youname">…</div>
+      <button class="ybtn" onclick="toggleTheme()">الوضع الليلي</button>
+      <button class="ybtn" onclick="openMembers()">أعضاء الفرقة</button>
+      <button class="ybtn" onclick="goHome()">الرجوع للمنصة</button>
+    </div>
+  </div>
+
+  <nav class="bnav" id="bnav">
+    <button type="button" data-tab="chats" class="on" onclick="setTab('chats')"><span class="p">
+      <svg viewBox="0 0 24 24"><path d="M20.5 11.6a8.3 8.3 0 0 1-8.4 8.3 8.6 8.6 0 0 1-3.8-.9L3.5 20.6l1.6-4.7a8.2 8.2 0 0 1-1-3.9A8.3 8.3 0 0 1 12.5 3.3a8.3 8.3 0 0 1 8 8.3z"/><path d="M8.6 9.6h7.2M8.6 13.1h4.6"/></svg>
+      <span class="lb">الدردشات</span></span></button>
+    <button type="button" data-tab="updates" onclick="setTab('updates')"><span class="p">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.6A9.4 9.4 0 0 1 21.4 12M12 5.9A6.1 6.1 0 0 1 18.1 12"/><path d="M12 21.4A9.4 9.4 0 0 1 2.6 12M12 18.1A6.1 6.1 0 0 1 5.9 12"/></svg>
+      <span class="lb">التحديثات</span></span></button>
+    <button type="button" data-tab="groups" onclick="setTab('groups')"><span class="p">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="8.2" r="3.1"/><circle cx="16.8" cy="9.2" r="2.3"/><path d="M3.2 19c0-3 2.6-5 5.8-5s5.8 2 5.8 5"/><path d="M17 14.4c2.2.4 3.8 2.2 3.8 4.6"/></svg>
+      <span class="lb">المجتمعات</span></span></button>
+    <button type="button" data-tab="calls" onclick="setTab('calls')"><span class="p">
+      <svg viewBox="0 0 24 24"><path d="M6.4 3.6 9 8.1l-2 2c1.2 2.6 3.3 4.7 5.9 5.9l2-2 4.5 2.6-.9 2.9c-.4 1.2-1.6 2-2.9 1.7C9.5 19.9 4.1 14.5 2.8 7.4c-.3-1.3.5-2.5 1.7-2.9z"/></svg>
+      <span class="lb">المكالمات</span></span></button>
+    <button type="button" data-tab="you" onclick="setTab('you')"><span class="p">
+      <img class="navav" id="navAv" src="4-icon-512.png" alt="">
+      <span class="lb">أنت</span></span></button>
+  </nav>
 </div>
 
 <!-- message actions -->
@@ -756,6 +835,78 @@ window.addEventListener("popstate",function(){
 });
 
 function backToList(){ if(channel){db.removeChannel(channel);channel=null;} $("chatScreen").classList.add("hidden"); $("listScreen").classList.remove("hidden"); loadStatuses(); loadRooms(); }
+
+/* ================= bottom nav ================= */
+var TAB="chats", chatOpen=false;
+function paneIdOf(t){ return t==="updates"?"paneUpdates":t==="groups"?"paneGroups":t==="calls"?"paneCalls":t==="you"?"paneYou":""; }
+function setTab(t){
+  TAB=t;
+  ["listScreen","chatScreen","paneUpdates","paneGroups","paneCalls","paneYou"].forEach(function(id){
+    var e=document.getElementById(id); if(e) e.classList.add("hidden");
+  });
+  var target=(t==="chats")?(chatOpen?"chatScreen":"listScreen"):paneIdOf(t);
+  var el=document.getElementById(target); if(el) el.classList.remove("hidden");
+  document.querySelectorAll("#bnav button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-tab")===t); });
+  if(t==="updates"){ try{ loadStatuses(); }catch(e){} renderUpdates(); }
+  if(t==="groups") renderGroups();
+  if(t==="calls") loadCalls();
+  if(t==="you") renderYou();
+}
+function renderYou(){
+  var av=me.avatar||"4-icon-512.png";
+  var y=document.getElementById("youAv"); if(y) y.src=av;
+  var n=document.getElementById("youName"); if(n) n.textContent=me.name||"طالب";
+  var na=document.getElementById("navAv"); if(na) na.src=av;
+}
+function renderUpdates(){
+  var box=document.getElementById("updList"); if(!box) return;
+  var av=document.getElementById("updAv"); if(av&&me.avatar) av.src=me.avatar;
+  var by={}; (statuses||[]).forEach(function(s){ (by[s.student_code]=by[s.student_code]||[]).push(s); });
+  var codes=Object.keys(by);
+  if(!codes.length){ box.innerHTML='<div class="empty">مفيش تحديثات من زمايلك دلوقتي.</div>'; return; }
+  box.innerHTML="";
+  codes.forEach(function(c){
+    var list=by[c], s=list[list.length-1];
+    var d=document.createElement("div"); d.className="chatrow";
+    d.innerHTML='<img src="'+esc(s.avatar_url||"4-icon-512.png")+'" alt=""><div class="c"><div class="n">'+esc(s.full_name||"طالب")+'</div><div class="p">'+list.length+' تحديث · '+esc(timeOf(s.created_at))+'</div></div>';
+    d.onclick=function(){ openViewer(c); };
+    box.appendChild(d);
+  });
+}
+async function renderGroups(){
+  var box=document.getElementById("grpList"); if(!box) return;
+  box.innerHTML='<div class="empty">بتحميل…</div>';
+  var res=await db.from("chat_rooms").select("*").order("created_at");
+  var groups=(res.data||[]).filter(function(r){ return r.kind!=="private"; });
+  if(!groups.length){ box.innerHTML='<div class="empty">مفيش مجتمعات لسه.</div>'; return; }
+  box.innerHTML="";
+  groups.forEach(function(r){
+    var d=document.createElement("div"); d.className="chatrow";
+    d.innerHTML='<img src="'+esc(r.avatar_url||"4-icon-512.png")+'" alt=""><div class="c"><div class="n">'+esc(r.name||"فرقة أولى عربي")+'</div><div class="p">مجتمع · اضغط للدخول</div></div>';
+    d.onclick=function(){ openRoom(r.id); };
+    box.appendChild(d);
+  });
+}
+async function loadCalls(){
+  var box=document.getElementById("callList"); if(!box) return;
+  box.innerHTML='<div class="empty">بتحميل…</div>';
+  var res=await db.from("chat_room_messages").select("id,sender_name,media_url,created_at").eq("kind","call").order("created_at",{ascending:false}).limit(30);
+  var rows=res.data||[];
+  if(!rows.length){ box.innerHTML='<div class="empty">مفيش مكالمات لسه. المكالمة بتبدأ من جوه أي محادثة من زرار 📞 اللي فوق.</div>'; return; }
+  box.innerHTML="";
+  rows.forEach(function(m){
+    var d=document.createElement("div"); d.className="chatrow";
+    d.innerHTML='<div class="cicon">📞</div><div class="c"><div class="n">'+esc(m.sender_name||"مكالمة")+'</div><div class="p">'+esc(timeOf(m.created_at))+(m.media_url?" · اضغط للانضمام":"")+'</div></div>';
+    if(m.media_url) d.onclick=function(){ window.open(m.media_url,"_blank"); };
+    box.appendChild(d);
+  });
+}
+var _openRoom=openRoom;
+openRoom=function(id){ chatOpen=true; return _openRoom(id).then(function(){ setTab("chats"); }); };
+var _backToList=backToList;
+backToList=function(){ chatOpen=false; _backToList(); setTab("chats"); };
+var _boot=boot;
+boot=function(){ return _boot().then(function(){ renderYou(); setTab("chats"); }).catch(function(){ setTab("chats"); }); };
 
 boot();
 </script>

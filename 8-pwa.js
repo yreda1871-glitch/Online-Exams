@@ -80,6 +80,7 @@ async function doInstall(){
 }
 window.installPlatform=doInstall;
 function refresh(){
+  pill.classList.remove('show');return;
   const hidden=standalone()||LS.get('pwa_installed')==='1'||(+LS.get('pwa_pill_hide')||0)>Date.now();
   const sv=document.getElementById('studentView'),hp=document.getElementById('homePage'),cm=document.getElementById('contestModal');const busy=!hp||hp.offsetParent===null||(cm&&!cm.classList.contains('hidden'))||!!document.querySelector('.ai-shell')&&document.querySelector('.ai-shell').offsetParent!==null;pill.classList.toggle('show',!hidden&&!!sv&&!sv.classList.contains('hidden')&&!busy);
 }
@@ -88,7 +89,7 @@ pill.addEventListener('click',e=>{if(e.target.classList.contains('pwa-x')){LS.se
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;refresh()});
 window.addEventListener('appinstalled',()=>{LS.set('pwa_installed','1');deferred=null;refresh()});
 
-function mount(){fixBell();swapLogo();document.body.appendChild(pill);document.body.appendChild(modal);refresh();setInterval(refresh,4000);watchOffer()}
+function mount(){fixBell();swapLogo();refresh();}
 if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount);
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

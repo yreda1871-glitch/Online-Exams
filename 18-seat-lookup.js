@@ -151,6 +151,7 @@ function seatClose(){
 
 /* ---------- بناء الواجهة ---------- */
 function build(){
+  return; /* أرقام الجلوس اتشالت */
   var card=document.querySelector('.home-cards .assistant-card');
   var btn=document.createElement('button');
   btn.type='button';btn.className='contest-card seat-card';btn.innerHTML=CARD_HTML;

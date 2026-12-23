@@ -638,6 +638,7 @@ async function sendSticker(s){ $("stickerPanel").classList.add("hidden"); await 
 async function sendFile(input,isImage){
   const f=input.files&&input.files[0]; if(!f) return;
   input.value="";
+  isImage = isImage || /^image\//i.test(f.type||"") || /\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i.test(f.name||"");
   const path=room.id+"/"+Date.now()+"-"+f.name.replace(/[^\w.\-]+/g,"_");
   const up=await db.storage.from("chat").upload(path,f,{upsert:false});
   if(up.error){ alert("الملف ما اترفعش: "+up.error.message); return; }

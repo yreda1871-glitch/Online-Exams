@@ -1,4 +1,4 @@
-/* بوابة التطبيق: المنصة تفتح جوه التطبيق بس، وأي متصفح يروح لصفحة التحميل */
+/* بوابة التطبيق: التطبيق لو فتح صفحة التحميل يروح للمنصة. المتصفح بيفتح المنصة عادي. */
 (function () {
   var ua = navigator.userAgent || "";
   var appToken = /OnlineExamsApp/i.test(ua);
@@ -10,5 +10,4 @@
   var isDownload = (file === "" || file === "index.html" || file === "download.html");
   if (file === "admin.html") return;
   if (app && isDownload) { location.replace("5-student.html"); return; }
-  if (!app && !isDownload) { location.replace("index.html"); }
 })();

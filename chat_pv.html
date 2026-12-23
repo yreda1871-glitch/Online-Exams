@@ -129,24 +129,24 @@
   .viewer input{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;
                 border-radius:22px;padding:11px 16px;font-family:inherit;font-size:14px;outline:none}
   /* ===== bottom nav (WhatsApp style) ===== */
-  :root{--navh:60px}
+  :root{--navh:64px}
   #listScreen,#chatScreen,#paneUpdates,#paneGroups,#paneCalls,#paneYou{
     box-sizing:border-box;padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom))}
   .comp{padding-bottom:8px}
   .bnav{position:fixed;inset-inline:0;bottom:0;z-index:45;display:flex;align-items:center;
-    background:var(--card);border-top:1px solid var(--line);
+    background:#0B141A;border-top:0;
     height:calc(var(--navh) + env(safe-area-inset-bottom));
-    padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-sizing:border-box}
-  .bnav button{flex:1 1 0;min-width:0;background:none;border:0;padding:0;font-family:inherit;cursor:pointer;color:var(--muted)}
-  .bnav .p{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 9px;border-radius:16px}
-  .bnav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;
+    padding:5px 4px calc(5px + env(safe-area-inset-bottom));box-sizing:border-box}
+  .bnav button{flex:1 1 0;min-width:0;background:none;border:0;padding:0;font-family:inherit;
+    cursor:pointer;color:#E9EDEF;-webkit-tap-highlight-color:transparent}
+  .bnav .p{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .bnav .ic{display:flex;align-items:center;justify-content:center;height:32px;min-width:54px;
+    padding:0 12px;border-radius:999px;box-sizing:border-box;transition:background .15s}
+  .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;
     stroke-linecap:round;stroke-linejoin:round;display:block}
-  .bnav .lb{font-size:11px;font-weight:600;line-height:1;white-space:nowrap}
-  .bnav .navav{width:23px;height:23px;border-radius:50%;object-fit:cover;background:#2A3942;display:block}
-  .bnav button.on{color:#D9FDD3}
-  .bnav button.on .p{background:#1F4B3F}
-  body:not(.dark) .bnav button.on{color:#075E54}
-  body:not(.dark) .bnav button.on .p{background:#D9FDD3}
+  .bnav .lb{font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
+  .bnav .navav{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#2A3942;display:block}
+  .bnav button.on .ic{background:#10362A;color:#B8E9C6}
   .cicon{width:44px;height:44px;border-radius:50%;background:var(--panel);display:flex;
     align-items:center;justify-content:center;font-size:19px;flex:0 0 auto}
   .empty{padding:26px 18px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.7}
@@ -237,19 +237,19 @@
 
   <nav class="bnav" id="bnav">
     <button type="button" data-tab="chats" class="on" onclick="setTab('chats')"><span class="p">
-      <svg viewBox="0 0 24 24"><path d="M20.5 11.6a8.3 8.3 0 0 1-8.4 8.3 8.6 8.6 0 0 1-3.8-.9L3.5 20.6l1.6-4.7a8.2 8.2 0 0 1-1-3.9A8.3 8.3 0 0 1 12.5 3.3a8.3 8.3 0 0 1 8 8.3z"/><path d="M8.6 9.6h7.2M8.6 13.1h4.6"/></svg>
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M20.5 11.6a8.3 8.3 0 0 1-8.4 8.3 8.6 8.6 0 0 1-3.8-.9L3.5 20.6l1.6-4.7a8.2 8.2 0 0 1-1-3.9A8.3 8.3 0 0 1 12.5 3.3a8.3 8.3 0 0 1 8 8.3z"/><path d="M8.6 9.6h7.2M8.6 13.1h4.6"/></svg></span>
       <span class="lb">الدردشات</span></span></button>
     <button type="button" data-tab="updates" onclick="setTab('updates')"><span class="p">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.6A9.4 9.4 0 0 1 21.4 12M12 5.9A6.1 6.1 0 0 1 18.1 12"/><path d="M12 21.4A9.4 9.4 0 0 1 2.6 12M12 18.1A6.1 6.1 0 0 1 5.9 12"/></svg>
+      <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.6A9.4 9.4 0 0 1 21.4 12M12 5.9A6.1 6.1 0 0 1 18.1 12"/><path d="M12 21.4A9.4 9.4 0 0 1 2.6 12M12 18.1A6.1 6.1 0 0 1 5.9 12"/></svg></span>
       <span class="lb">التحديثات</span></span></button>
     <button type="button" data-tab="groups" onclick="setTab('groups')"><span class="p">
-      <svg viewBox="0 0 24 24"><circle cx="9" cy="8.2" r="3.1"/><circle cx="16.8" cy="9.2" r="2.3"/><path d="M3.2 19c0-3 2.6-5 5.8-5s5.8 2 5.8 5"/><path d="M17 14.4c2.2.4 3.8 2.2 3.8 4.6"/></svg>
+      <span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.2" r="3.1"/><circle cx="16.8" cy="9.2" r="2.3"/><path d="M3.2 19c0-3 2.6-5 5.8-5s5.8 2 5.8 5"/><path d="M17 14.4c2.2.4 3.8 2.2 3.8 4.6"/></svg></span>
       <span class="lb">المجتمعات</span></span></button>
     <button type="button" data-tab="calls" onclick="setTab('calls')"><span class="p">
-      <svg viewBox="0 0 24 24"><path d="M6.4 3.6 9 8.1l-2 2c1.2 2.6 3.3 4.7 5.9 5.9l2-2 4.5 2.6-.9 2.9c-.4 1.2-1.6 2-2.9 1.7C9.5 19.9 4.1 14.5 2.8 7.4c-.3-1.3.5-2.5 1.7-2.9z"/></svg>
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M6.4 3.6 9 8.1l-2 2c1.2 2.6 3.3 4.7 5.9 5.9l2-2 4.5 2.6-.9 2.9c-.4 1.2-1.6 2-2.9 1.7C9.5 19.9 4.1 14.5 2.8 7.4c-.3-1.3.5-2.5 1.7-2.9z"/></svg></span>
       <span class="lb">المكالمات</span></span></button>
     <button type="button" data-tab="you" onclick="setTab('you')"><span class="p">
-      <img class="navav" id="navAv" alt="">
+      <span class="ic"><img class="navav" id="navAv" alt=""></span>
       <span class="lb">أنت</span></span></button>
   </nav>
 </div>
@@ -911,7 +911,6 @@ var _boot=boot;
 boot=function(){ return _boot().then(function(){ renderYou(); setTab("chats"); }).catch(function(){ setTab("chats"); }); };
 
 me.code='100000'; me.name='صلاح محمد';
-document.body.classList.remove('dark');
 document.getElementById('meSub').textContent=me.name;
 document.getElementById('rooms').innerHTML =
  '<div class="chatrow"><img data-name="محمد سيد" data-code="100001" src="'+initialsAvatar('محمد سيد','100001')+'"><div class="c"><div class="n">محمد سيد</div><div class="p">العفو، لو حاجة وقفت معاك كلمني</div></div></div>'+

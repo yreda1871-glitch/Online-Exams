@@ -227,7 +227,7 @@
   <div id="paneYou" class="app hidden">
     <div class="hdr"><div class="who"><div class="nm">أنت</div></div></div>
     <div class="list youwrap">
-      <img id="youAv" class="youav" src="4-icon-512.png" alt="">
+      <img id="youAv" class="youav" alt="">
       <div id="youName" class="youname">…</div>
       <button class="ybtn" onclick="toggleTheme()">الوضع الليلي</button>
       <button class="ybtn" onclick="openMembers()">أعضاء الفرقة</button>
@@ -249,7 +249,7 @@
       <svg viewBox="0 0 24 24"><path d="M6.4 3.6 9 8.1l-2 2c1.2 2.6 3.3 4.7 5.9 5.9l2-2 4.5 2.6-.9 2.9c-.4 1.2-1.6 2-2.9 1.7C9.5 19.9 4.1 14.5 2.8 7.4c-.3-1.3.5-2.5 1.7-2.9z"/></svg>
       <span class="lb">المكالمات</span></span></button>
     <button type="button" data-tab="you" onclick="setTab('you')"><span class="p">
-      <img class="navav" id="navAv" src="4-icon-512.png" alt="">
+      <img class="navav" id="navAv" alt="">
       <span class="lb">أنت</span></span></button>
   </nav>
 </div>
@@ -400,7 +400,9 @@ async function boot(){
     if(data&&data.status==="ok"&&data.profile){ me.name=data.profile.full_name||("طالب "+code); me.avatar=data.profile.avatar_url||null; }
   }catch(e){}
   $("meSub").textContent=me.name;
-  $("myAv").src=me.avatar||"4-icon-512.png";
+  const _av=avatarOf(me.avatar,me.name,me.code);
+  const _ha=$("myAv"); if(_ha){ _ha.src=_av; _ha.dataset.name=me.name||""; _ha.dataset.code=me.code||""; }
+  const _na=$("navAv"); if(_na){ _na.src=_av; _na.dataset.name=me.name||""; _na.dataset.code=me.code||""; }
   await loadStatuses();
   await loadRooms();
   await checkPendingAchievement();
@@ -853,10 +855,10 @@ function setTab(t){
   if(t==="you") renderYou();
 }
 function renderYou(){
-  var av=me.avatar||"4-icon-512.png";
-  var y=document.getElementById("youAv"); if(y) y.src=av;
+  var av=avatarOf(me.avatar,me.name,me.code);
+  var y=document.getElementById("youAv"); if(y){ y.src=av; y.dataset.name=me.name||""; y.dataset.code=me.code||""; }
   var n=document.getElementById("youName"); if(n) n.textContent=me.name||"طالب";
-  var na=document.getElementById("navAv"); if(na) na.src=av;
+  var na=document.getElementById("navAv"); if(na){ na.src=av; na.dataset.name=me.name||""; na.dataset.code=me.code||""; }
 }
 function renderUpdates(){
   var box=document.getElementById("updList"); if(!box) return;

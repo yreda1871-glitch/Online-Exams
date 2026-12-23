@@ -3512,7 +3512,8 @@ restoreStudent().catch(function(){}).then(function(){if(window.__bootReady)windo
    if(seen)return;
    try{localStorage.setItem(key,'1')}catch(e){}
    var nav=document.querySelectorAll('.nav button');
-   if(typeof showPage==='function'&&nav.length>4)showPage('library',nav[4]);
+   function goLib(){try{if(typeof showPage==='function'&&nav.length>4)showPage('library',nav[4])}catch(e){}}
+   setTimeout(goLib,1200);setTimeout(goLib,2600);setTimeout(goLib,4000);
    var w=document.createElement('div');
    var nm='';
    w.textContent='أهلاً بيك — دي مكتبتك، كل الكتب والملازم هنا.';

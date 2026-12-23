@@ -11,197 +11,192 @@
 })();
 </script>
 <title>تحميل تطبيق منصة الامتحانات الجامعية</title>
-<meta name="theme-color" content="#0A1B33">
+<meta name="theme-color" content="#04214a">
 <meta name="description" content="حمّل تطبيق منصة الامتحانات الجامعية: امتحاناتك، نتايجك، مكتبتك، وشرح المواد في تطبيق واحد.">
 <link rel="icon" href="3-icon-192.png">
+<link rel="preload" href="fonts/tajawal-900-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/hero.webp" as="image">
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  :root{
-    --navy:#0a1b33; --navy2:#12345f; --gold:#f0c85a; --gold2:#d9a72f;
-    --txt:#eaf1fb; --dim:#a7bcd8; --line:rgba(255,255,255,.11);
-  }
-  html,body{min-height:100%}
-  body{
-    font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;
-    background:radial-gradient(120% 60% at 50% -6%, #1b4680 0%, #102a52 38%, #0a1b33 78%);
-    color:var(--txt);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;
-    padding:26px 16px calc(24px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased;
-    position:relative;overflow-x:hidden;
-  }
-  body::before{content:"";position:fixed;inset:-10% -10% auto -10%;height:46vh;pointer-events:none;
-    background:radial-gradient(60% 60% at 50% 0%, rgba(120,180,255,.20), transparent 70%);}
-  .card{width:100%;max-width:420px;text-align:center;position:relative;z-index:1}
-  .crest{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:14px}
-  .laurel{width:42px;height:112px;flex:0 0 auto}
-  .laurel.r{transform:scaleX(-1)}
-  .logo{width:104px;height:104px;border-radius:26px;padding:3px;flex:0 0 auto;
-    background:linear-gradient(160deg,#ffe08a,#d9a72f 55%,#a9781a);
-    box-shadow:0 16px 34px rgba(0,0,0,.42),0 0 22px rgba(240,200,90,.28)}
-  .logo img{width:100%;height:100%;border-radius:23px;display:block;object-fit:cover;background:#0d2b56}
-  h1{font-size:23px;font-weight:800;line-height:1.45;letter-spacing:.1px}
-  .orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 10px;color:var(--gold)}
-  .orn i{display:block;height:1px;width:64px;background:linear-gradient(90deg,transparent,var(--gold))}
-  .orn i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
-  .orn .cap{width:20px;height:20px;opacity:.9}
-  .tag{font-size:14px;line-height:1.95;color:var(--dim);font-weight:500;max-width:340px;margin:0 auto}
-  .btn-wrap{position:relative;margin-top:20px}
-  .btn-wrap::before{content:"";position:absolute;inset:-18px -10px;background:radial-gradient(50% 60% at 50% 50%, rgba(240,200,90,.28), transparent 70%);pointer-events:none}
-  .btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:0;
-    padding:17px 20px;border-radius:16px;text-decoration:none;color:#3a2a06;font-size:19px;font-weight:800;
-    background:linear-gradient(180deg,#ffe08a 0%,#f0c85a 45%,#d9a72f 100%);
-    box-shadow:0 14px 30px rgba(217,167,47,.32),inset 0 1px 0 rgba(255,255,255,.55);
-    transition:transform .12s ease}
-  .btn:active{transform:translateY(1px)}
-  .btn .i{width:22px;height:22px}
-  .strip{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px;
-    padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.045);
-    border:1px solid var(--line);font-size:12.5px;color:var(--dim)}
-  .strip .s{display:flex;align-items:center;gap:6px;white-space:nowrap}
-  .strip b{color:#fff;font-size:14px;font-weight:800}
-  .strip .i{width:15px;height:15px;opacity:.85}
-  .strip .v{width:1px;height:16px;background:var(--line);flex:0 0 auto}
-  .strip .stars{color:var(--gold);letter-spacing:2px;font-size:14px}
-  .box{margin-top:14px;border-radius:18px;padding:16px 14px;text-align:right;
-    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
-    border:1px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.18)}
-  .head{display:flex;align-items:center;gap:9px;margin-bottom:8px}
-  .head .bar{width:4px;height:20px;border-radius:3px;background:var(--gold);flex:0 0 auto}
-  .head h2{font-size:15.5px;font-weight:800;flex:1}
-  .head .ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    background:rgba(240,200,90,.12);border:1px solid rgba(240,200,90,.35);color:var(--gold);flex:0 0 auto}
-  .head .ic .i{width:17px;height:17px}
-  .box p{font-size:13px;line-height:1.95;color:var(--dim)}
-  .ticks{display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-  .tick{flex:1;text-align:center;position:relative;padding:0 2px}
-  .tick svg{width:22px;height:22px;color:#bcd2ee;display:block;margin:0 auto 6px}
-  .tick .ck{position:absolute;top:-2px;left:calc(50% - 2px);width:13px;height:13px;border-radius:50%;
-    background:#5fd08a;padding:2px;color:#0a1b33}
-  .tick span.t{display:block;font-size:11.5px;line-height:1.65;color:#cfe0f4;font-weight:600}
-  .rate .stars-input{display:flex;gap:8px;justify-content:center;margin:4px 0 14px;direction:ltr}
-  .stars-input button{background:none;border:0;font-size:29px;line-height:1;color:#3a4d6b;cursor:pointer;padding:0;font-family:inherit;transition:transform .1s}
-  .stars-input button.on{color:var(--gold);text-shadow:0 0 14px rgba(240,200,90,.45)}
-  .stars-input button:active{transform:scale(.92)}
-  .field{position:relative;margin-bottom:10px}
-  .field .f{position:absolute;top:12px;left:12px;width:18px;height:18px;color:#7d94b5;pointer-events:none}
-  .field input,.field textarea{width:100%;background:rgba(6,18,38,.55);border:1px solid var(--line);color:#fff;
-    border-radius:12px;padding:12px 40px 12px 12px;font-family:inherit;font-size:14px;outline:none}
-  .field input:focus,.field textarea:focus{border-color:rgba(240,200,90,.55)}
-  .field textarea{min-height:78px;resize:vertical;padding-left:40px}
-  .send{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;border:0;border-radius:13px;
-    background:linear-gradient(180deg,#ffe08a,#f0c85a 50%,#d9a72f);color:#3a2a06;font-weight:800;font-size:15px;
-    font-family:inherit;cursor:pointer;box-shadow:0 10px 22px rgba(217,167,47,.26)}
-  .send[disabled]{opacity:.6}
-  .send .i{width:18px;height:18px}
-  .msg{margin-top:9px;font-size:12.5px;color:var(--dim);min-height:18px}
-  .reviews{margin-top:18px;text-align:right}
-  .reviews .head{margin-bottom:10px}
-  .rev{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
-  .rev .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
-  .rev .nm{font-weight:700;font-size:14px}
-  .rev .st{color:var(--gold);font-size:13px;letter-spacing:1px;white-space:nowrap}
-  .rev .tx{font-size:13px;line-height:1.9;color:#cfe0f4;white-space:pre-wrap;word-break:break-word}
-  .rev .dt{font-size:11px;color:#7d94b5;margin-top:6px}
-  .empty{font-size:13px;color:#9db4d4;text-align:center;padding:8px 0 2px}
-  #rmore{height:1px}
-  .campus{display:block;width:100%;height:auto;margin-top:18px;border-radius:16px;overflow:hidden}
-  .foot{margin-top:14px;font-size:11.5px;color:#6d84a5}
+@font-face{font-family:Tajawal;font-style:normal;font-weight:400;font-display:swap;
+  src:url(fonts/tajawal-400-arabic.woff2) format("woff2");
+  unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF;}
+@font-face{font-family:Tajawal;font-style:normal;font-weight:400;font-display:swap;
+  src:url(fonts/tajawal-400-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122;}
+@font-face{font-family:Tajawal;font-style:normal;font-weight:700;font-display:swap;
+  src:url(fonts/tajawal-700-arabic.woff2) format("woff2");
+  unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF;}
+@font-face{font-family:Tajawal;font-style:normal;font-weight:700;font-display:swap;
+  src:url(fonts/tajawal-700-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122;}
+@font-face{font-family:Tajawal;font-style:normal;font-weight:900;font-display:swap;
+  src:url(fonts/tajawal-900-arabic.woff2) format("woff2");
+  unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF;}
+@font-face{font-family:Tajawal;font-style:normal;font-weight:900;font-display:swap;
+  src:url(fonts/tajawal-900-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122;}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold1:#fde08a;--gold2:#f9cf5c;--gold3:#eeb93f;--gold4:#e09c1d;--acc:#ffc61a;
+  --txt:#fff;--dim:#c3d5ec;--line:rgba(90,150,215,.42)}
+html{-webkit-text-size-adjust:100%}
+body{background:#021a40;color:var(--txt);font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;
+  font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.page{max-width:430px;margin:0 auto;min-height:100vh;position:relative;
+  background:linear-gradient(180deg,#062a56 0%,#05244c 26%,#04204a 52%,#031c41 76%,#001736 100%)}
+.hero{display:block;width:100%;height:auto;margin-bottom:-4px}
+main{padding:0 17px;position:relative;z-index:1}
+h1{font-size:29px;font-weight:900;line-height:1.34;text-align:center;letter-spacing:.2px;
+  text-shadow:0 3px 12px rgba(0,0,0,.35)}
+.orn{display:block;width:118px;height:auto;margin:8px auto 12px;opacity:.95}
+.tag{font-size:15px;line-height:1.85;text-align:center;color:var(--dim);max-width:292px;margin:0 auto 20px}
+.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;
+  width:calc(100% - 40px);margin:0 auto;height:48px;border-radius:24px;text-decoration:none;
+  color:#2b1c00;font-size:19px;font-weight:900;
+  background:linear-gradient(180deg,var(--gold1) 0%,var(--gold2) 15%,var(--gold3) 58%,var(--gold4) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,240,190,.9),inset 0 0 0 1px rgba(255,225,150,.45),
+    0 10px 26px rgba(240,180,50,.26),0 0 38px rgba(245,190,70,.30);
+  transition:transform .12s ease}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:21px;height:21px;stroke:#2b1c00}
+.strip{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;
+  padding:0 13px;height:33px;border-radius:17px;font-size:12.5px;color:#b9cbe4;
+  background:linear-gradient(180deg,rgba(30,74,132,.55),rgba(12,42,84,.55));
+  border:1px solid rgba(120,175,240,.30)}
+.strip .s{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.strip .s svg{width:14px;height:14px;stroke:#b9cbe4}
+.strip b{color:#fff;font-size:13px;font-weight:700}
+.strip .sep{width:1px;height:15px;background:rgba(150,190,240,.32);flex:0 0 auto}
+.strip .stars{color:#9fb6d2;letter-spacing:2px;font-size:13px}
+.card{position:relative;margin-top:15px;border-radius:20px;padding:15px 16px 14px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(12,48,94,.95),rgba(5,27,58,.97));
+  border:1px solid var(--line);
+  box-shadow:0 10px 26px rgba(0,0,0,.30),inset 0 1px 0 rgba(130,185,245,.20)}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(130% 85% at 82% -10%,rgba(70,140,225,.30),transparent 62%)}
+.card>*{position:relative}
+h3{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:18px;font-weight:900;line-height:1.4}
+h3 i{display:block;width:4px;height:20px;border-radius:2px;background:var(--acc);flex:0 0 auto}
+.upd{display:flex;align-items:flex-start;gap:12px;margin-top:8px}
+.upd .ic{flex:0 0 auto;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid rgba(140,190,245,.55);
+  background:radial-gradient(circle at 38% 28%,#3574bd,#123a6b 70%);
+  box-shadow:inset 0 1px 0 rgba(190,225,255,.45),0 4px 12px rgba(0,0,0,.3)}
+.upd .ic svg{width:22px;height:22px;stroke:#eaf3ff}
+.upd p{font-size:14.5px;line-height:1.95;color:var(--dim)}
+.ticks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px;padding-top:12px;
+  border-top:1px solid rgba(120,170,230,.22)}
+.tick{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
+.tick>svg{width:21px;height:21px;stroke:#d5e5f7;fill:none}
+.tick .row{display:flex;align-items:center;gap:5px}
+.tick .chk{width:16px;height:16px;border-radius:50%;background:#17a560;display:grid;place-items:center;flex:0 0 auto}
+.tick .chk svg{width:9px;height:9px;stroke:#fff;stroke-width:3;fill:none}
+.tick .lbl{font-size:12px;line-height:1.55;font-weight:700;color:#dbe8f7}
+.stars-row{display:flex;justify-content:center;gap:8px;margin:12px 0 16px}
+.stars-input{display:flex;justify-content:center;gap:8px;margin:12px 0 16px;
+  filter:drop-shadow(0 4px 14px rgba(255,190,45,.45))}
+.stars-input button{background:none;border:0;padding:0;cursor:pointer;line-height:1;
+  font-size:27px;color:var(--acc);transition:transform .1s ease}
+.stars-input button:not(.on){color:rgba(255,198,26,.26)}
+.stars-input button:active{transform:scale(.92)}
+.field{display:flex;align-items:center;gap:9px;height:47px;padding:0 13px;border-radius:15px;
+  border:1px solid rgba(95,155,220,.50);background:rgba(3,21,48,.55);margin-bottom:11px}
+.field.area{height:88px;align-items:flex-start;padding-top:12px}
+.field svg{width:18px;height:18px;stroke:#d7e5f6;flex:0 0 auto}
+.field input,.field textarea{flex:1;width:100%;border:0;background:none;outline:none;resize:none;
+  font-family:inherit;font-size:14px;color:#fff;text-align:right;line-height:1.7}
+.field input::placeholder,.field textarea::placeholder{color:#9fb6d2}
+.send{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:47px;
+  border:0;border-radius:24px;cursor:pointer;color:#2b1c00;font-family:inherit;font-size:18px;font-weight:900;
+  background:linear-gradient(180deg,var(--gold1) 0%,var(--gold2) 15%,var(--gold3) 58%,var(--gold4) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,240,190,.9),inset 0 0 0 1px rgba(255,225,150,.45),
+    0 8px 22px rgba(240,180,50,.26)}
+.send:disabled{opacity:.65}
+.send svg{width:19px;height:19px;fill:#2b1c00}
+.msg{min-height:18px;margin-top:9px;text-align:center;font-size:13px;color:#ffd97a}
+h2{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:20px;font-weight:900;margin:24px 0 10px}
+h2 i{display:block;width:4px;height:20px;border-radius:2px;background:var(--acc);flex:0 0 auto}
+.empty{text-align:center;font-size:14.5px;line-height:1.8;color:var(--dim);margin:0 0 16px}
+.rev{border-radius:14px;padding:11px 13px;margin-bottom:9px;
+  background:rgba(10,42,84,.55);border:1px solid rgba(90,150,215,.28)}
+.rev .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rev .nm{font-size:13.5px;font-weight:700;color:#fff}
+.rev .st{font-size:12px;letter-spacing:1px;color:var(--acc)}
+.rev .tx{font-size:13.5px;line-height:1.8;color:var(--dim);margin-top:5px}
+.rev .dt{font-size:11px;color:#8fa8c6;margin-top:6px}
+.campus{display:block;width:100%;height:auto;margin-top:6px}
+footer{text-align:center;font-size:13px;color:#b9cbe4;padding:6px 0 calc(20px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
-  <main class="card">
-    <div class="crest">
-      <svg class="laurel" viewBox="0 0 48 132" aria-hidden="true"><g fill="#9db8d8" opacity=".6"><path d="M26 128C14 94 14 46 30 4" fill="none" stroke="#9db8d8" stroke-width="2.4" opacity=".55"/><ellipse cx="19.0" cy="120.0" rx="6.6" ry="11.2" transform="rotate(-42 19.0 120.0)"/><ellipse cx="24.5" cy="124.5" rx="5.3" ry="8.8" transform="rotate(-16 24.5 124.5)"/><ellipse cx="21.5" cy="102.7" rx="6.3" ry="10.7" transform="rotate(-28 21.5 102.7)"/><ellipse cx="27.0" cy="107.2" rx="5.0" ry="8.3" transform="rotate(-2 27.0 107.2)"/><ellipse cx="23.7" cy="85.3" rx="6.0" ry="10.1" transform="rotate(-14 23.7 85.3)"/><ellipse cx="29.2" cy="89.8" rx="4.7" ry="7.7" transform="rotate(12 29.2 89.8)"/><ellipse cx="25.5" cy="68.0" rx="5.6" ry="9.6" transform="rotate(0 25.5 68.0)"/><ellipse cx="31.0" cy="72.5" rx="4.3" ry="7.2" transform="rotate(26 31.0 72.5)"/><ellipse cx="26.6" cy="50.7" rx="5.3" ry="9.1" transform="rotate(14 26.6 50.7)"/><ellipse cx="32.1" cy="55.2" rx="4.0" ry="6.7" transform="rotate(40 32.1 55.2)"/><ellipse cx="27.0" cy="33.3" rx="5.0" ry="8.5" transform="rotate(28 27.0 33.3)"/><ellipse cx="32.5" cy="37.8" rx="3.7" ry="6.1" transform="rotate(54 32.5 37.8)"/><ellipse cx="26.6" cy="16.0" rx="4.7" ry="8.0" transform="rotate(42 26.6 16.0)"/><ellipse cx="32.1" cy="20.5" rx="3.4" ry="5.6" transform="rotate(68 32.1 20.5)"/></g></svg>
-      <div class="logo"><img src="3-icon-192.png" width="98" height="98" alt="شعار منصة الامتحانات الجامعية"></div>
-      <svg class="laurel r" viewBox="0 0 48 132" aria-hidden="true"><g fill="#9db8d8" opacity=".6"><path d="M26 128C14 94 14 46 30 4" fill="none" stroke="#9db8d8" stroke-width="2.4" opacity=".55"/><ellipse cx="19.0" cy="120.0" rx="6.6" ry="11.2" transform="rotate(-42 19.0 120.0)"/><ellipse cx="24.5" cy="124.5" rx="5.3" ry="8.8" transform="rotate(-16 24.5 124.5)"/><ellipse cx="21.5" cy="102.7" rx="6.3" ry="10.7" transform="rotate(-28 21.5 102.7)"/><ellipse cx="27.0" cy="107.2" rx="5.0" ry="8.3" transform="rotate(-2 27.0 107.2)"/><ellipse cx="23.7" cy="85.3" rx="6.0" ry="10.1" transform="rotate(-14 23.7 85.3)"/><ellipse cx="29.2" cy="89.8" rx="4.7" ry="7.7" transform="rotate(12 29.2 89.8)"/><ellipse cx="25.5" cy="68.0" rx="5.6" ry="9.6" transform="rotate(0 25.5 68.0)"/><ellipse cx="31.0" cy="72.5" rx="4.3" ry="7.2" transform="rotate(26 31.0 72.5)"/><ellipse cx="26.6" cy="50.7" rx="5.3" ry="9.1" transform="rotate(14 26.6 50.7)"/><ellipse cx="32.1" cy="55.2" rx="4.0" ry="6.7" transform="rotate(40 32.1 55.2)"/><ellipse cx="27.0" cy="33.3" rx="5.0" ry="8.5" transform="rotate(28 27.0 33.3)"/><ellipse cx="32.5" cy="37.8" rx="3.7" ry="6.1" transform="rotate(54 32.5 37.8)"/><ellipse cx="26.6" cy="16.0" rx="4.7" ry="8.0" transform="rotate(42 26.6 16.0)"/><ellipse cx="32.1" cy="20.5" rx="3.4" ry="5.6" transform="rotate(68 32.1 20.5)"/></g></svg>
-    </div>
-
+<div class="page">
+  <img class="hero" src="assets/hero.webp" width="794" height="300" alt="شعار منصة الامتحانات الجامعية">
+  <main>
     <h1>منصة الامتحانات الجامعية</h1>
-    <div class="orn"><i></i><svg class="cap" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4 2 9l10 5 10-5-10-5zm0 7.6L4.7 8.2 12 4.6l7.3 3.6L12 11.6zM6 12.4V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.6l-2 1v2.4c0 .8-1.7 1.6-4 1.6s-4-.8-4-1.6v-2.4l-2-1z"/></svg><i></i></div>
+    <img class="orn" src="assets/ornament.webp" width="240" height="60" alt="">
     <p class="tag">امتحاناتك ونتايجك ومكتبتك وشرح المواد — كل حاجة في تطبيق واحد.</p>
 
-    <div class="btn-wrap"><a class="btn" href="OnlineExams-1.4.apk" download><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/></svg><span>تحميل التطبيق</span></a></div>
+    <a class="btn" href="OnlineExams-1.4.apk" download>
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/></svg>
+      <span>تحميل التطبيق</span>
+    </a>
 
     <div class="strip">
-      <span class="s"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/></svg><b id="dlcount">٠</b> تحميل</span>
-      <span class="v"></span>
+      <span class="s"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/></svg><b id="dlcount">٠</b> تحميل</span>
+      <span class="sep"></span>
       <span class="s"><b id="avg">—</b> <span id="rcount">(بدون تقييمات)</span></span>
-      <span class="v"></span>
+      <span class="sep"></span>
       <span class="s stars" id="stars">★★★★★</span>
     </div>
 
-    <section class="box">
-      <div class="head"><span class="bar"></span><h2>التطبيق تحدّث لنسخة 1.4</h2><span class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4h-4"/></svg></span></div>
-      <p>لو عندك النسخة القديمة امسحها من التليفون الأول ونزّل الجديدة من نفس اللينك. درجاتك ورسايلك ومكتبتك مش هتتأثر، بس هتحتاج تدخّل كودك تاني.</p>
+    <section class="card">
+      <h3><i></i>التطبيق تحدّث لنسخة 1.4</h3>
+      <div class="upd">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></svg></div>
+        <p>لو عندك النسخة القديمة امسحها من التليفون الأول ونزّل الجديدة من نفس اللينك. درجاتك ورسايلك ومكتبتك مش هتتأثر، بس هتحتاج تدخّل كودك تاني.</p>
+      </div>
       <div class="ticks">
-        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13 6 9z"/><path d="M10 18a2 2 0 0 0 4 0"/></svg><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#0a1b33" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg><span class="t">إشعارات الصلاة<br>من غير إنترنت</span></div>
-        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#0a1b33" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg><span class="t">إشعار فوري<br>للامتحانات والرسايل</span></div>
-        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#0a1b33" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg><span class="t">بيفتح على المنصة<br>على طول</span></div>
+        <div class="tick">
+          <svg viewBox="0 0 24 24" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7v10l-8 4.2L4 17V7z"/><path d="M4 7l8 4.2L20 7"/><path d="M12 11.2V21"/></svg>
+          <span class="row"><span class="chk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg></span><span class="lbl">إشعارات الصلاة<br>من غير إنترنت</span></span>
+        </div>
+        <div class="tick">
+          <svg viewBox="0 0 24 24" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/></svg>
+          <span class="row"><span class="chk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg></span><span class="lbl">إشعار فوري<br>للامتحانات والرسايل</span></span>
+        </div>
+        <div class="tick">
+          <svg viewBox="0 0 24 24" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.6h2"/></svg>
+          <span class="row"><span class="chk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg></span><span class="lbl">بيفتح على المنصة<br>وزرار الرجوع شغال</span></span>
+        </div>
       </div>
     </section>
 
-    <section class="box rate">
-      <div class="head"><span class="bar"></span><h2>قيّم التطبيق</h2></div>
-      <div class="stars-input" id="starsInput">
-        <button type="button" aria-label="1">★</button><button type="button" aria-label="2">★</button><button type="button" aria-label="3">★</button><button type="button" aria-label="4">★</button><button type="button" aria-label="5">★</button>
+    <section class="card">
+      <h3><i></i>قيّم التطبيق</h3>
+      <div class="stars-input" id="starsInput" data-sel="5" role="group" aria-label="تقييم التطبيق">
+        <button type="button" aria-label="نجمة ١">★</button><button type="button" aria-label="نجمة ٢">★</button><button type="button" aria-label="نجمة ٣">★</button><button type="button" aria-label="نجمة ٤">★</button><button type="button" aria-label="نجمة ٥">★</button>
       </div>
-      <div class="field"><svg class="f" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.3 3.1-5.6 7-5.6s7 2.3 7 5.6"/></svg><input id="rname" type="text" maxlength="40" placeholder="اسمك" autocomplete="off"></div>
-      <div class="field"><svg class="f" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="m14.5 5.5 4 4"/></svg><textarea id="rbody" maxlength="600" placeholder="اكتب رأيك في التطبيق (اختياري)"></textarea></div>
-      <button class="send" id="rsubmit" type="button"><svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.3 2.9 10.1c-.9.3-.9 1.5 0 1.8l6.4 2.2 2.2 6.4c.3.9 1.5.9 1.8 0l6.8-18.6c.2-.7-.5-1.4-1.2-1.2l-.4.6z"/></svg><span>إرسال التقييم</span></button>
+      <div class="field">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.3 3.1-5.6 7-5.6s7 2.3 7 5.6"/></svg>
+        <input id="rname" type="text" maxlength="40" placeholder="اسمك" autocomplete="off">
+      </div>
+      <div class="field area">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="m14.5 5.5 4 4"/></svg>
+        <textarea id="rbody" maxlength="600" placeholder="اكتب رأيك في التطبيق (اختياري)"></textarea>
+      </div>
+      <button class="send" id="rsubmit" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.3 2.9 10.1c-.9.3-.9 1.5 0 1.8l6.4 2.2 2.2 6.4c.3.9 1.5.9 1.8 0l6.8-18.6c.2-.7-.5-1.4-1.2-1.2z"/></svg>
+        <span>إرسال التقييم</span>
+      </button>
       <p class="msg" id="rmsg"></p>
     </section>
 
-    <section class="reviews">
-      <div class="head"><span class="bar"></span><h2>تقييمات الطلبة</h2></div>
-      <div id="rlist"></div>
-      <div id="rmore"></div>
-    </section>
-
-    <svg class="campus" viewBox="0 0 420 210" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-<defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2a52" stop-opacity="0"/><stop offset="1" stop-color="#123763"/></linearGradient>
-<radialGradient id="glow" cx="50%" cy="78%" r="55%"><stop offset="0" stop-color="#f6d97a" stop-opacity=".33"/><stop offset="1" stop-color="#f6d97a" stop-opacity="0"/></radialGradient>
-<linearGradient id="bld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe8f5"/><stop offset="1" stop-color="#8ea6c6"/></linearGradient>
-</defs>
-<rect width="420" height="210" fill="url(#sky)"/>
-<ellipse cx="210" cy="170" rx="180" ry="60" fill="url(#glow)"/>
-<circle cx="330" cy="42" r="16" fill="#f2e3b4" opacity=".22"/>
-<circle cx="330" cy="42" r="9" fill="#f2e3b4" opacity=".35"/>
-<g fill="#0e2b52" opacity=".85">
-<path d="M0 150c30-16 60-10 90 4s60 10 92-2 62-12 92 2 60 10 86-4v60H0z"/>
-</g>
-<g>
-<rect x="120" y="96" width="180" height="76" fill="url(#bld)"/>
-<path d="M112 96h196l-98-34z" fill="#cfdcee"/>
-<rect x="128" y="104" width="164" height="8" fill="#b9cbe2"/>
-<g fill="#7d97ba">
-<rect x="140" y="120" width="12" height="52"/><rect x="164" y="120" width="12" height="52"/>
-<rect x="188" y="120" width="12" height="52"/><rect x="212" y="120" width="12" height="52"/>
-<rect x="236" y="120" width="12" height="52"/><rect x="260" y="120" width="12" height="52"/>
-</g>
-<rect x="180" y="140" width="44" height="32" fill="#f7d98a" opacity=".9"/>
-<path d="M202 172v-22a8 8 0 0 1 16 0v22z" fill="#ffe9b0"/>
-<g fill="#f7d98a" opacity=".55">
-<rect x="146" y="126" width="8" height="10"/><rect x="170" y="126" width="8" height="10"/>
-<rect x="194" y="126" width="8" height="10"/><rect x="218" y="126" width="8" height="10"/>
-<rect x="242" y="126" width="8" height="10"/><rect x="266" y="126" width="8" height="10"/>
-</g>
-</g>
-<g fill="#12335e">
-<ellipse cx="72" cy="150" rx="34" ry="26"/><rect x="68" y="150" width="7" height="26"/>
-<ellipse cx="352" cy="148" rx="32" ry="24"/><rect x="348" y="148" width="7" height="26"/>
-</g>
-<g stroke="#2b4a72" stroke-width="3" fill="none">
-<path d="M60 176v-34"/><path d="M360 174v-32"/>
-</g>
-<circle cx="60" cy="138" r="5" fill="#ffd977" opacity=".95"/>
-<circle cx="360" cy="138" r="5" fill="#ffd977" opacity=".95"/>
-<circle cx="60" cy="138" r="12" fill="#ffd977" opacity=".18"/>
-<circle cx="360" cy="138" r="12" fill="#ffd977" opacity=".18"/>
-<rect x="0" y="176" width="420" height="34" fill="#0a1f3d"/>
-<path d="M150 176h120l-14 34H164z" fill="#0e2a4e"/>
-</svg>
-    <p class="foot">© 2026 منصة الامتحانات الجامعية</p>
+    <h2><i></i>تقييمات الطلبة</h2>
+    <div id="rlist"></div>
+    <div id="rmore"></div>
   </main>
-  <script src="app-reviews.js"></script>
+  <img class="campus" src="assets/campus.webp" width="794" height="218" alt="">
+  <footer>© 2026 منصة الامتحانات الجامعية</footer>
+</div>
+<script src="app-reviews.js"></script>
 </body>
 </html>

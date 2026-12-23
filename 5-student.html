@@ -1887,7 +1887,7 @@ async function openStudent(p){
  checkNewExams();
  checkNewContent();
  subscribeExamsLive();
- showBuddy();
+ /* الترحيب الوحيد عند الدخول هو شريط الـ7 ثواني؛ مفيش بادي ولا أسئلة نوع ولا أي overlay تاني */
  checkPendingEssayResend();
 }
 
@@ -2939,7 +2939,8 @@ async function dailyNotifyIfDue(force){
  try{localStorage.setItem(dailyKey(),JSON.stringify({last:today}))}catch(e){}
 }
 let dailyTimer=null;
-function initDaily(){subscribePush();setTimeout(autoNotifOnce,1200);dailyEnsureToday();updateMsgBadge();renderInbox(false);renderNotifCard();dailyNotifyIfDue();if(location.hash==='#messages')openMessages();clearInterval(dailyTimer);dailyTimer=setInterval(dailyNotifyIfDue,600000)}
+function isFirstEntryVisit(){try{var c=(profile&&profile.student_code)||localStorage.getItem('exam_student_code')||'';return !!c&&!localStorage.getItem('first_entry_lib_'+c)}catch(e){return false}}
+function initDaily(){subscribePush();setTimeout(autoNotifOnce,isFirstEntryVisit()?9000:1200);dailyEnsureToday();updateMsgBadge();renderInbox(false);renderNotifCard();dailyNotifyIfDue();if(location.hash==='#messages')openMessages();clearInterval(dailyTimer);dailyTimer=setInterval(dailyNotifyIfDue,600000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dailyNotifyIfDue()});
 let examsChannel=null,checkingExams=false;
 const knownKey=()=>'exam_known_ids_'+(profile?.student_code||'');

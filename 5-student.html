@@ -3252,7 +3252,7 @@ let sprAnimNext=false;function sprStatic(){clearInterval(sprT);sprSet(0)}
 {const _bs=buddySay;buddySay=function(o){_bs(o);const a=sprAnimNext;sprAnimNext=false;a?sprPlay('happy'):sprStatic();wvShow(!!(o&&o.welcomeVideo))};
  const _cb=closeBuddy;closeBuddy=function(){const el=document.getElementById('buddy'),was=el&&!el.classList.contains('hidden');_cb();try{document.getElementById('buddyVid').pause()}catch(e){}if(was){clearInterval(sprT);sprSet(0);const f=buddyNext;buddyNext=null;if(f)setTimeout(f,450)}};
  const _sh=showBuddy;showBuddy=function(){sprAnimNext=true;_sh();sprAnimNext=false};
- const _sp=showPage;showPage=function(p,b){_sp(p,b);if(p==='library'&&profile&&buddyGender&&!window.__pointBook&&!localStorage.getItem(libKey()))setTimeout(()=>libTour(0),600)}}
+ const _sp=showPage;showPage=function(p,b){_sp(p,b)}}
 function askGender(){return new Promise(res=>{const m=document.getElementById('genderModal');
  m.querySelector('[data-g=m] img').src=BUDDY_IMG_M;m.querySelector('[data-g=f] img').src=BUDDY_IMG_F;m.classList.remove('hidden');
  m.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;m.classList.add('hidden');res(b.dataset.g)}})}

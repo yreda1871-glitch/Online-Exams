@@ -3525,5 +3525,24 @@ restoreStudent().catch(function(){}).then(function(){if(window.__bootReady)windo
  },800);
 })();
 </script>
+<script>
+(function(){
+ function mount(){
+  var p=document.getElementById('profilePage'); if(!p||document.getElementById('adhanCtl'))return;
+  var d=document.createElement('div');
+  d.id='adhanCtl';
+  d.style.cssText='margin:14px 0;padding:14px 16px;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(7,25,54,.10);display:flex;align-items:center;justify-content:space-between;gap:12px;font:700 14px Cairo,Tahoma,Arial,sans-serif;direction:rtl';
+  var muted=false; try{muted=localStorage.getItem('adhan_muted')==='1'}catch(e){}
+  function render(){
+   d.innerHTML='<span>صوت الأذان في إشعارات الصلاة</span>'+
+    '<button id="adhanBtn" type="button" style="border:0;border-radius:999px;padding:9px 18px;font:800 13px Cairo,Tahoma,Arial,sans-serif;color:#fff;cursor:pointer;background:'+(muted?'#94A3B8':'#1877F2')+'">'+(muted?'مقفول':'شغال')+'</button>';
+   d.querySelector('#adhanBtn').onclick=function(){muted=!muted;try{localStorage.setItem('adhan_muted',muted?'1':'0')}catch(e){}render()};
+  }
+  render();
+  p.insertBefore(d,p.firstChild);
+ }
+ setInterval(mount,1500);
+})();
+</script>
 </body>
 </html>

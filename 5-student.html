@@ -3502,19 +3502,20 @@ restoreStudent().catch(function(){}).then(function(){if(window.__bootReady)windo
  var t=setInterval(function(){
   try{
    if(done)return;
-   if(typeof profile==='undefined'||!profile||!profile.student_code)return;
+   var code=null;try{code=localStorage.getItem('exam_student_code')}catch(e){}
+   if(!code)return;
    var sv=document.getElementById('studentView');
    if(!sv||sv.classList.contains('hidden'))return;
    done=true;clearInterval(t);
-   var key='first_entry_lib_'+(profile.student_code||'');
+   var key='first_entry_lib_'+code;
    var seen=null;try{seen=localStorage.getItem(key)}catch(e){}
    if(seen)return;
    try{localStorage.setItem(key,'1')}catch(e){}
    var nav=document.querySelectorAll('.nav button');
    if(typeof showPage==='function'&&nav.length>4)showPage('library',nav[4]);
    var w=document.createElement('div');
-   var nm=String(profile.full_name||'').split(' ')[0]||'';
-   w.textContent='أهلاً'+(nm?' '+nm:'')+' — دي مكتبتك، كل الكتب والملازم هنا.';
+   var nm='';
+   w.textContent='أهلاً بيك — دي مكتبتك، كل الكتب والملازم هنا.';
    w.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:300;background:#0D2B56;color:#fff;padding:12px 18px;border-radius:14px;font:700 14px Cairo,Tahoma,Arial,sans-serif;box-shadow:0 10px 24px rgba(7,25,54,.35);max-width:88vw;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s';
    document.body.appendChild(w);
    requestAnimationFrame(function(){w.style.opacity='1'});

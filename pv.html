@@ -1,12 +1,2 @@
-<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#0B141A}</style></head>
-<body>
-<script>
-fetch('chat.html?v='+Date.now()).then(function(r){return r.text()}).then(function(html){
-  html = html.replace('<script src="gate.js"></script>','');
-  html = html.replace('\nboot();', '\n/* preview: boot disabled */');
-  var f=document.createElement('iframe');
-  f.id='f'; f.style.cssText='width:390px;height:780px;border:0;display:block;margin:0 auto';
-  f.srcdoc=html; document.body.appendChild(f);
-});
-</script>
-</body></html>
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#0B141A}iframe{display:block;width:390px;height:780px;border:0;margin:0 auto}</style></head>
+<body><iframe id="f" src="chat_pv.html"></iframe></body></html>

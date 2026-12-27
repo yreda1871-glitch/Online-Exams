@@ -247,291 +247,16 @@ table{min-width:640px}th,td{padding:13px 14px;font-size:13px}th{background:#f2f7
 </section>
 
 <main id="adminView" class="wrap hidden">
-<div id="surveyPage" class="hidden">
- <div class="head"><div><h2>الاستبيان</h2><div class="muted">إجابات الطلبة على سؤال اللينك مقابل التطبيق، وملاحظاتهم.</div></div>
-  <div style="display:flex;gap:8px"><button class="btn light small" onclick="loadSurvey()">تحديث ↻</button><button class="btn gold small" onclick="exportSurveyCsv()">تصدير CSV ⬇</button></div></div>
- <div class="stats">
-  <div class="stat"><small>إجمالي الردود</small><strong id="svTotal">—</strong></div>
-  <div class="stat"><small>اللينك (المتصفح)</small><strong id="svWebN">—</strong></div>
-  <div class="stat"><small>تطبيق أندرويد</small><strong id="svAppN">—</strong></div>
-  <div class="stat"><small>متوسط سرعة المنصة</small><strong id="svSpeedN">—</strong></div>
+<div id="surveyPage" class="hidden" style="direction:rtl">
+ <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
+  <div><h2 style="margin:0">الاستبيان</h2><div class="muted" style="font-size:12px">إجابات الطلبة على اللينك مقابل التطبيق، ورأيهم في الشرح، وسرعة المنصة، والملاحظات.</div></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn light small" onclick="loadSurvey()">تحديث ↻</button><button class="btn gold small" onclick="exportSurveyCsv()">تصدير CSV ⬇</button></div>
  </div>
- <div class="card" style="margin-top:14px"><h3>آخر الردود</h3><div id="svList" class="muted" style="padding:10px">جارٍ التحميل…</div></div>
+ <div id="svStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px"></div>
+ <div style="background:#fff;border-radius:14px;padding:10px;box-shadow:0 2px 10px rgba(0,0,0,.06);overflow-x:auto">
+  <div id="svList" class="muted" style="padding:8px;font-size:13px">جارٍ التحميل…</div>
+ </div>
 </div>
-
- <div class="layout">
-  <aside class="side" id="side">
-   <div class="nav">
-    <button class="active" data-page="overview" onclick="showPage('overview',this)"><i>▦</i>الرئيسية</button>
-    <button data-page="students" onclick="showPage('students',this)"><i>♙</i>الطلاب</button>
-    <button data-page="exams" onclick="showPage('exams',this)"><i>✎</i>الامتحانات</button>
-    <button data-page="results" onclick="showPage('results',this)"><i>▥</i>النتائج</button>
-    <button data-page="visits" onclick="showPage('visits',this)"><i>👁</i>الزيارات</button>
-    <button data-page="survey" onclick="showPage('survey',this)"><i>📝</i>الاستبيان</button>
-    <button data-page="notifs" onclick="showPage('notifs',this)"><i>🔔</i>الإشعارات</button>
-    <button data-page="library" onclick="showPage('library',this)"><i>📚</i>المكتبة</button>
-    <button data-page="lessons" onclick="showPage('lessons',this)"><i>🎓</i>الشرح التفاعلي</button>
-    <button data-page="assistant" onclick="showPage('assistant',this)"><i>🤖</i>المساعد الذكي</button>
-    <button data-page="verify" onclick="showPage('verify',this)"><i>✔</i>توثيق الملفات</button>
-    <div class="sep"></div>
-    <button class="danger" data-page="reset" onclick="showPage('reset',this)"><i>↻</i>تصفير البيانات</button>
-   </div>
-  </aside>
-
-  <section class="content">
-   <div class="yearbar" id="yearbar"><span>🎓 اختر الفرقة الدراسية:</span><div class="seg" id="yearSeg"></div></div>
-   <!-- الرئيسية -->
-   <div id="overviewPage">
-    <div class="pagehead"><div><h2>نظرة عامة</h2><div class="sub">ملخص سريع لحالة المنصة</div></div><button class="btn light small" onclick="refreshAll()">تحديث ↻</button></div>
-    <div class="cards">
-     <div class="stat"><small>إجمالي الطلاب</small><strong id="statStudents">—</strong></div>
-     <div class="stat"><small>الامتحانات المنشورة</small><strong id="statExams">—</strong></div>
-     <div class="stat"><small>المحاولات المكتملة</small><strong id="statAttempts">—</strong></div>
-    </div>
-    <div class="panel"><div class="panel-head"><h3>آخر الامتحانات</h3><button class="btn ghost small" onclick="goExams()">كل الامتحانات</button></div><div id="recentExams" class="muted">جارٍ تحميل البيانات...</div></div>
-    <div class="notice">لا تعرض لوحة الإدارة كلمات مرور الطلاب. الطلاب يدخلون بكود الطالب فقط، دون بريد إلكتروني أو كلمة مرور.</div>
-   </div>
-
-   <!-- الطلاب -->
-   <div id="studentsPage" class="hidden">
-    <div class="pagehead"><div><h2>حسابات الطلاب</h2><div class="sub" id="studentsCount"></div></div><button class="btn light small" onclick="loadStudents()">تحديث ↻</button></div>
-    <div class="panel"><div class="toolbar"><input id="studentSearch" placeholder="ابحث بالاسم أو الكود..." oninput="filterTable('studentsTable',this.value)"></div>
-     <div class="tablewrap"><table id="studentsTable"><thead><tr><th>الاسم</th><th>كود الطالب</th><th>نقل لفرقة</th><th>القسم</th><th>تاريخ التسجيل</th><th>حذف</th></tr></thead><tbody></tbody></table></div></div>
-   </div>
-
-   <!-- الامتحانات: القائمة -->
-   <div id="examsPage" class="hidden">
-    <div id="examsList">
-     <div class="pagehead"><div><h2>إدارة الامتحانات</h2><div class="sub">امتحانات <span class="yearbadge" id="examYearBadge"></span> فقط — أنشئ وأضف أسئلة وانشر</div></div>
-      <div class="actions"><button class="btn gold" onclick="openBuilder(null)">＋ امتحان جديد</button></div></div>
-     <div class="panel" id="examJsonImportPanel" style="border:2px solid #c9a45c;background:linear-gradient(135deg,#fffdf7,#fff)">
-      <div class="panel-head"><div><h3 style="font-size:18px">📥 إضافة امتحان بصيغة JSON</h3><div class="muted">ارفع ملف JSON من هاتفك أو الصق الكود مباشرة</div></div><span class="pill">استيراد سريع</span></div>
-      <div class="notice info">ملف الامتحان يجب أن يحتوي على <b dir="ltr">title</b> ومصفوفة <b dir="ltr">questions</b>. سيتم حفظه كمسودة أولًا، وبعد المراجعة يمكنك نشره للطلاب. هذا القسم خاص بالامتحانات وليس دروس الشرح.</div>
-      <div class="actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-       <input id="examJsonFile" type="file" accept=".json,application/json" style="display:none" onchange="loadExamJsonFile(this)">
-       <button type="button" class="btn gold" onclick="document.getElementById('examJsonFile').click()">📂 اختيار ملف JSON من الهاتف</button>
-       <button type="button" class="btn ghost" onclick="document.getElementById('jsonBox').classList.toggle('hidden')">لصق كود JSON يدويًا</button>
-      </div>
-      <div id="jsonBox" class="hidden">
-       <div class="field"><label>كود الامتحان JSON</label><textarea id="examJson" rows="9" dir="ltr" style="text-align:left;font-family:monospace" placeholder='{"title":"الامتحان الأول","questions":[{"question_text":"...","question_type":"multiple_choice","options":["أ","ب","ج","د"],"correct_option":1,"marks":1}]}'></textarea></div>
-       <div class="field"><label>المادة</label><select id="examJsonSubject"><option value="">— بدون مادة —</option><option>علوم القرآن</option><option>النحو والصرف</option><option>الأدب الجاهلي</option><option>النقد الأدبي</option><option>الأدب الشعبي</option><option>القضايا المجتمعية</option><option>الفن المصري القديم</option><option>الفنون القبطية والإسلامية</option><option>مدخل إلى الدراسات الأدبية</option><option>فن الرسم</option></select></div>
-       <button class="btn gold" onclick="importExamJson()">استيراد الامتحان الآن</button>
-      </div>
-     </div>
-     <div class="panel">
-      <div class="toolbar"><input id="examSearch" placeholder="ابحث باسم الامتحان..." oninput="filterTable('examsTable',this.value)">
-       <select id="examStatusFilter" onchange="filterExamStatus()"><option value="">كل الحالات</option><option value="published">منشور</option><option value="draft">مسودة</option></select></div>
-      <div class="tablewrap"><table id="examsTable"><thead><tr><th>اسم الامتحان</th><th>الأسئلة</th><th>المدة</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody></tbody></table></div>
-     </div>
-    </div>
-
-    <!-- منشئ الامتحان -->
-    <div id="examBuilder" class="hidden">
-     <div class="crumbs"><a onclick="closeBuilder()">الامتحانات</a><span>‹</span><span id="crumbTitle">امتحان جديد</span></div>
-     <div class="steps"><div class="step on" id="step1"><b>1</b>بيانات الامتحان</div><div class="step" id="step2"><b>2</b>الأسئلة</div><div class="step" id="step3"><b>3</b>المراجعة والنشر</div></div>
-
-     <div class="panel">
-      <div class="panel-head"><h3>بيانات الامتحان</h3><span id="builderStatus"></span></div>
-      <div class="grid2">
-       <div class="field"><label>اسم الامتحان *</label><input id="examTitle" placeholder="مثال: امتحان علوم القرآن الأول"></div>
-       <div class="field"><label>مدة الامتحان بالدقائق</label><input id="examDuration" type="number" min="1" placeholder="مثال: 30"></div>
-       <div class="field"><label>الدرجة النهائية *</label><input id="examMarks" type="number" min="1" value="100"><span class="hint">يمكنك ضبطها تلقائيًا من مجموع درجات الأسئلة لاحقًا.</span></div>
-       <div class="field"><label>المادة</label><select id="examSubject"><option value="">— بدون مادة —</option><option>علوم القرآن</option><option>النحو والصرف</option><option>الأدب الجاهلي</option><option>النقد الأدبي</option><option>الأدب الشعبي</option><option>القضايا المجتمعية</option><option>الفن المصري القديم</option><option>الفنون القبطية والإسلامية</option><option>مدخل إلى الدراسات الأدبية</option><option>فن الرسم</option></select></div>
-      </div>
-      <div class="field"><label>وصف / تعليمات الامتحان</label><textarea id="examDesc" rows="2" placeholder="تعليمات أو وصف مختصر (اختياري)"></textarea></div>
-      <button id="saveExamBtn" class="btn" onclick="saveExamMeta()">حفظ وإنشاء الامتحان</button>
-     </div>
-
-     <div id="questionsArea" class="hidden">
-      <div class="builder-grid">
-       <div class="panel">
-        <div class="panel-head"><h3 id="qFormTitle">إضافة سؤال</h3><button id="cancelEditBtn" class="btn ghost small hidden" onclick="resetQuestionForm()">إلغاء التعديل</button></div>
-        <div class="field"><label>نص السؤال *</label><textarea id="qText" rows="3" placeholder="اكتب السؤال هنا"></textarea></div>
-        <div class="grid2">
-         <div class="field"><label>نوع السؤال</label>
-          <div class="seg"><button id="segMC" class="on" onclick="setQType('multiple_choice')">اختيار من متعدد</button><button id="segTF" onclick="setQType('true_false')">صح / خطأ</button><button id="segES" onclick="setQType('essay')">مقالي</button></div></div>
-         <div class="field"><label>درجة السؤال</label><input id="qMarks" type="number" min="0.5" step="0.5" value="1"></div>
-        </div>
-        <div class="field" style="margin-bottom:6px"><label>الإجابات <span class="muted">— حدّد الدائرة بجوار الإجابة الصحيحة</span></label></div>
-        <div id="optsBox"></div>
-        <button id="addOptBtn" class="btn ghost small" onclick="addOption()">＋ إضافة اختيار</button>
-        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
-         <button id="saveQBtn" class="btn" onclick="saveQuestion(false)">إضافة السؤال</button>
-         <button id="saveQNextBtn" class="btn light" onclick="saveQuestion(true)">إضافة وسؤال جديد</button>
-        </div>
-       </div>
-
-       <div class="panel">
-        <div class="panel-head"><h3>أسئلة الامتحان</h3><span class="pill type" id="qCountPill">0 سؤال</span></div>
-        <div class="summary" id="qSummary"></div>
-        <div id="qList"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
-         <button class="btn gold" id="publishBtn" onclick="builderTogglePublish()">نشر الامتحان</button>
-         <button class="btn ghost" onclick="closeBuilder()">حفظ والعودة للقائمة</button>
-        </div>
-       </div>
-      </div>
-     </div>
-    </div>
-   </div>
-
-   <!-- النتائج -->
-   <div id="resultsPage" class="hidden">
-    <div class="pagehead"><div><h2>نتائج الطلاب</h2></div><button class="btn light small" onclick="loadResults()">تحديث ↻</button></div>
-    <div class="panel"><div class="toolbar"><input placeholder="ابحث باسم الطالب أو الامتحان..." oninput="filterTable('resultsTable',this.value)"></div>
-     <div class="tablewrap"><table id="resultsTable"><thead><tr><th>الطالب</th><th>الامتحان</th><th>الدرجة</th><th>النسبة</th><th>تاريخ الانتهاء</th></tr></thead><tbody></tbody></table></div></div>
-   </div>
-
-   <!-- المكتبة -->
-   <!-- الإشعارات -->
-   <div id="notifsPage" class="hidden">
-    <div class="pagehead"><div><h2>الإشعارات</h2><div class="sub">كام طالب فعّل الإشعارات، وكل إشعار اتبعت ومين وصله</div></div><button class="btn light small" onclick="loadPushStats()">تحديث ↻</button></div>
-    <div class="panel" style="margin-bottom:14px">
-     <div class="panel-head"><div><h3>رسالة لكل الطلاب</h3><div class="muted">تظهر في الشات الجماعي باسم «إدارة المنصة»</div></div></div>
-     <div style="padding:14px">
-      <textarea id="bcText" rows="3" placeholder="اكتب الرسالة اللي عايز توصل لكل الطلاب…" style="width:100%;padding:10px;border:1px solid #d7dde5;border-radius:10px;font-family:inherit;font-size:14px;resize:vertical"></textarea>
-      <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
-       <button class="btn" onclick="sendBroadcast()">ابعت للطلاب</button>
-       <span id="bcStatus" class="muted"></span>
-      </div>
-     </div>
-    </div>
-    <div class="cards">
-     <div class="stat"><small>طلاب مفعّلين</small><strong id="notifStudents">—</strong></div>
-     <div class="stat"><small>أجهزة مسجّلة</small><strong id="notifDevices">—</strong></div>
-     <div class="stat"><small>إشعارات مرسلة</small><strong id="notifSends">—</strong></div>
-     <div class="stat"><small>آخر إشعار</small><strong id="notifLast" style="font-size:15px">—</strong></div>
-    </div>
-    <div class="panel">
-     <div class="panel-head"><div><h3>الطلاب المفعّلين</h3><div class="muted">الطلاب اللي سجّلوا جهازهم لاستقبال الإشعارات</div></div></div>
-     <div id="notifEnabledList"><div class="muted" style="padding:12px">جارٍ التحميل…</div></div>
-    </div>
-    <div class="panel">
-     <div class="panel-head"><div><h3>سجل الإشعارات</h3><div class="muted">آخر 30 إشعار، وكل إشعار مين وصله بالاسم</div></div></div>
-     <div id="notifSendsList"><div class="muted" style="padding:12px">جارٍ التحميل…</div></div>
-    </div>
-   </div>
-
-   <!-- الزيارات -->
-   <div id="visitsPage" class="hidden">
-    <div class="pagehead"><div><h2>سجل الزيارات</h2><div class="sub">عدد من فتح المنصة كل يوم — عدّاد مجهول بدون أي بيانات شخصية</div></div><button class="btn light small" onclick="loadVisitStats()">تحديث ↻</button></div>
-    <div class="cards">
-     <div class="stat"><small>زوار اليوم</small><strong id="visitTodayVisitors">—</strong></div>
-     <div class="stat"><small>فتحات اليوم</small><strong id="visitTodayOpens">—</strong></div>
-     <div class="stat"><small>فتحات آخر 30 يوم</small><strong id="visitPeriodOpens">—</strong></div>
-     <div class="stat"><small>أجهزة مختلفة في 30 يوم</small><strong id="visitPeriodVisitors">—</strong></div>
-    </div>
-    <div class="panel">
-     <div class="panel-head"><div><h3>آخر 30 يوم</h3><div class="muted" id="visitRange"></div></div></div>
-     <div id="visitChart" style="display:flex;align-items:flex-end;gap:5px;height:150px;padding:10px 6px;overflow-x:auto;border-bottom:1px solid #e5e7eb"></div>
-     <div class="tablewrap"><table id="visitsTable"><thead><tr><th>التاريخ</th><th>زوار</th><th>فتحات</th></tr></thead><tbody></tbody></table></div>
-    </div>
-    <div class="panel">
-     <div class="panel-head"><div><h3>الزوار: البلد والجهاز و IP</h3><div class="muted">آخر 7 أيام — بلد، مدينة، جهاز، متصفح، IP، والصفحة</div></div><button class="btn light small" onclick="loadVisitGeo()">تحديث ↻</button></div>
-     <div class="cards">
-      <div class="stat"><small>أجهزة/شبكات مختلفة (7 أيام)</small><strong id="geoVisitors">—</strong></div>
-      <div class="stat"><small>فتحات (7 أيام)</small><strong id="geoOpens">—</strong></div>
-     </div>
-     <div style="display:flex;gap:14px;flex-wrap:wrap;padding:10px 6px">
-      <div style="flex:1;min-width:240px"><h4 style="margin:6px 0">حسب البلد</h4><div id="geoByCountry" class="muted">جارٍ التحميل…</div></div>
-      <div style="flex:1;min-width:240px"><h4 style="margin:6px 0">حسب الجهاز</h4><div id="geoByDevice" class="muted">جارٍ التحميل…</div></div>
-     </div>
-     <div class="tablewrap"><table id="geoTable"><thead><tr><th>الوقت</th><th>البلد</th><th>المدينة</th><th>الجهاز</th><th>المتصفح</th><th>IP</th><th>الصفحة</th></tr></thead><tbody></tbody></table></div>
-    </div>
-   </div>
-
-   <div id="libraryPage" class="hidden">
-    <div class="pagehead"><div><h2>إدارة المكتبة الدراسية</h2></div><button class="btn light small" onclick="loadBooks()">تحديث ↻</button></div>
-    <div class="panel">
-     <h3>رفع كتاب جديد (PDF + غلاف)</h3>
-     <div class="field"><label>الفرقة المستهدفة</label><select id="bookYear"><option value="current">الفرقة المحددة حاليًا</option><option value="الكل">كل الفرق (مشترك)</option></select></div>
-     <div class="field"><label>المادة</label><select id="bookSubject"><option value="">— بدون مادة —</option><option>علوم القرآن</option><option>النحو والصرف</option><option>الأدب الجاهلي</option><option>النقد الأدبي</option><option>الأدب الشعبي</option><option>القضايا المجتمعية</option><option>الفن المصري القديم</option><option>الفنون القبطية والإسلامية</option><option>مدخل إلى الدراسات الأدبية</option><option>فن الرسم</option></select></div>
-     <div class="field"><label>اسم الكتاب / المذكرة</label><input id="bookTitle" placeholder="مثال: مذكرة النحو والصرف - الفرقة الأولى"></div>
-     <div class="grid2">
-      <div class="field"><label>صورة غلاف الكتاب (اختياري — يُنشأ غلاف تلقائي)</label><input id="bookCover" type="file" accept="image/jpeg,image/png,image/webp"></div>
-      <div class="field"><label>ملف الكتاب (PDF)</label><input id="bookPdf" type="file" accept="application/pdf"></div>
-     </div>
-     <div class="field"><label>أو استورد الكتاب من رابط (PDF مباشر)</label><input id="bookLink" type="url" dir="ltr" placeholder="https://.../book.pdf"><span class="hint">روابط مشاركة Gemini/Drive/NotebookLM صفحات ويب؛ إن تعذر سحبها نزّل الملف على هاتفك وارفعه من الخانة أعلاه. الرابط المباشر يُنزَّل ويُخزَّن في المنصة، وإن منع الموقع التنزيل يُحفظ الرابط نفسه.</span></div>
-     <button id="uploadBookBtn" class="btn gold" onclick="uploadBook()">رفع الكتاب ونشره في المكتبة</button>
-    </div>
-    <div class="panel"><h3>الكتب الموجودة في المكتبة</h3>
-     <div class="tablewrap"><table id="booksTable"><thead><tr><th>الغلاف</th><th>اسم الكتاب</th><th>الملف</th><th>تاريخ الرفع</th><th>حذف</th></tr></thead><tbody></tbody></table></div></div>
-   </div>
-
-   <!-- الشرح التفاعلي -->
-   <div id="lessonsPage" class="hidden">
-    <div class="pagehead"><div><h2>إدارة الشرح التفاعلي</h2><div class="sub">أنشئ الدروس أو استوردها بصيغة JSON ثم راجعها وانشرها للطلاب</div></div><button class="btn light small" onclick="loadTeachingLessons()">تحديث ↻</button></div>
-    <div class="notice info">الصق JSON الدرس الذي أعددناه لك. احفظه كمسودة أولًا، ثم انشره بعد المراجعة. يجب أن يحتوي الدرس على title و target_year و sections، ويمكنه احتواء final_questions.</div>
-    <div class="panel">
-     <div class="panel-head"><h3 id="lessonEditorHeading">إضافة درس جديد / استيراد JSON</h3><button class="btn ghost small" onclick="teachingNewLesson()">درس جديد</button></div>
-     <div class="grid2">
-      <div class="field"><label>نوع الدرس</label><select id="teachingType" onchange="teachingToggleType()"><option value="interactive">درس تفاعلي (JSON)</option><option value="video">درس فيديو</option></select></div>
-      <div class="field"><label>عنوان الدرس</label><input id="teachingTitle" placeholder="مثال: علامات الإعراب الأصلية"></div>
-      <div class="field"><label>الفرقة المستهدفة</label><select id="teachingYear"><option>الأولى</option><option>الثانية</option><option>الثالثة</option><option>الرابعة</option></select></div>
-      <div class="field"><label>المادة</label><select id="teachingSubject"><option value="">— بدون مادة —</option><option>علوم القرآن</option><option>النحو والصرف</option><option>الأدب الجاهلي</option><option>النقد الأدبي</option><option>الأدب الشعبي</option><option>القضايا المجتمعية</option><option>الفن المصري القديم</option><option>الفنون القبطية والإسلامية</option><option>مدخل إلى الدراسات الأدبية</option><option>فن الرسم</option></select></div>
-     </div>
-     <div id="teachingVideoFields" class="field hidden"><label>الفيديو</label>
-      <div style="padding:12px;border:1px dashed var(--line);border-radius:12px;margin-bottom:10px"><b>① رفع فيديو من الهاتف أو الجهاز</b>
-       <input id="teachingVideoFile" type="file" accept="video/*" style="margin-top:8px">
-       <button type="button" id="teachingVideoUploadBtn" class="btn gold small" style="margin-top:8px" onclick="teachingUploadVideo()">رفع الفيديو للمنصة</button></div>
-      <div style="padding:12px;border:1px dashed var(--line);border-radius:12px;margin-bottom:10px"><b>② استيراد من رابط (NotebookLM أو غيره)</b>
-       <input id="teachingVideoImport" type="url" dir="ltr" placeholder="https://..." style="margin-top:8px">
-       <button type="button" id="teachingVideoImportBtn" class="btn light small" style="margin-top:8px" onclick="teachingImportVideo()">استيراد وتنزيل في المنصة</button></div>
-      <label>رابط الفيديو الحالي (يُملأ تلقائيًا بعد الرفع/الاستيراد)</label><input id="teachingVideoUrl" type="url" dir="ltr" placeholder="https://example.com/lesson.mp4">
-      <div id="teachingVideoStatus" class="hint"></div>
-      <span class="hint">روابط المشاركة (NotebookLM / Gemini / YouTube) صفحات ويب وليست ملفات، ولا يسمح المتصفح بتنزيلها مباشرة. من NotebookLM اضغط تنزيل (Download) للفيديو على هاتفك ثم ارفعه من الخيار ①. الروابط المباشرة لملفات MP4/WebM تُستورد تلقائيًا.</span></div>
-     <div class="field"><label>وصف مختصر</label><input id="teachingDescription" placeholder="نبذة بسيطة عن الدرس"></div>
-     <div class="grid2">
-      <div class="field"><label>الأفاتار</label><select id="teachingAvatar"><option value="teacher_1">المعلم الأول</option><option value="teacher_2">المعلم الثاني</option><option value="teacher_3">المعلم الثالث</option></select></div>
-      <div class="field"><label>حالة النشر</label><select id="teachingPublished"><option value="false">مسودة — غير منشور</option><option value="true">منشور للطلاب</option></select></div>
-     </div>
-     <div class="field" id="teachingJsonField"><label>محتوى الدرس بصيغة JSON</label><textarea id="teachingJson" rows="15" dir="ltr" style="text-align:left;font-family:monospace;white-space:pre" placeholder='{"title":"عنوان الدرس","target_year":"الأولى","sections":[{"section_order":1,"title":"الجزء الأول","explanation":"شرح مبسط","question":"سؤال","options":["أ","ب","ج","د"],"correct_index":0,"feedback":"التفسير"}],"final_questions":[]}'></textarea><span class="hint">كل سؤال يحتاج أربعة اختيارات، و correct_index يبدأ من 0 إلى 3. يمكن إضافة simple_explanation للشرح المبسط، و narration للنص الصوتي، و image_url للصورة، و image_alt لوصفها. ويمكن وضع رابط صورة المدرس في خانة الأفاتار بدل teacher_1.</span></div>
-     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" onclick="teachingSaveLesson(this)">حفظ الدرس</button><button id="teachingPreviewBtn" class="btn light" onclick="teachingPreview()">معاينة JSON</button><button id="teachingSampleBtn" class="btn ghost" onclick="teachingLoadSample()">إدراج قالب جاهز</button></div>
-     <p id="teachingEditorError" class="error"></p><div id="teachingPreviewBox" class="hidden" style="margin-top:14px"></div>
-    </div>
-    <div class="panel"><div class="panel-head"><h3>الدروس الموجودة</h3><span class="muted" id="teachingCount"></span></div><div class="tablewrap"><table id="teachingTable"><thead><tr><th>اسم الدرس</th><th>الفرقة</th><th>الأجزاء</th><th>الاختبار النهائي</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody><tr><td class="empty" colspan="6">اضغط تحديث لتحميل الدروس</td></tr></tbody></table></div></div>
-   </div>
-
-   <!-- المحادثة -->
-   <div id="chatPage" class="hidden">
-    <div class="pagehead"><div><h2>المحادثة العامة</h2><div class="sub">آخر 100 رسالة</div></div><button class="btn light small" onclick="loadChat()">تحديث ↻</button></div>
-    <div class="panel"><div id="chatList" class="muted">جارٍ تحميل الرسائل...</div></div>
-   </div>
-
-   <!-- المساعد الذكي -->
-   <div id="verifyPage" class="hidden">
-    <div class="pagehead"><div><h2>توثيق الملفات الشخصية</h2><div class="sub" id="verifyCount"></div></div><button class="btn light small" onclick="loadVerifications()">تحديث ↻</button></div>
-    <div class="notice info" style="margin-bottom:12px">العلامة معناها "ملف مكتمل" (صورة واسم ثلاثي ونبذة) وليست تحققًا من الهوية. الصور خاصة وتظهر هنا للإدارة فقط. تقدر تسحب العلامة وتسترجعها.</div>
-    <div class="panel"><div class="toolbar"><input id="verifySearch" placeholder="ابحث بالاسم أو الكود..." oninput="filterTable('verifyTable',this.value)"></div>
-     <div class="tablewrap"><table id="verifyTable"><thead><tr><th>الصورة</th><th>الاسم والنبذة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody></tbody></table></div></div>
-   </div>
-
-   <div id="assistantPage" class="hidden">
-    <div class="pagehead"><div><h2>المساعد الذكي</h2><div class="sub">محادثات الطلاب مع المساعد — ردك يظهر للطالب في صفحته فورًا</div></div><button class="btn light small" onclick="loadAssistant()">تحديث ↻</button></div>
-    <div class="ai-admin-grid">
-     <div class="panel"><h3>المحادثات</h3><div id="aiConvList" class="muted">جارٍ التحميل...</div></div>
-     <div class="panel">
-      <h3 id="aiThreadTitle">اختر محادثة</h3>
-      <div id="aiThread" class="ai-thread muted">اختر طالبًا من القائمة لعرض رسائله والرد عليه.</div>
-      <div class="ai-reply-row">
-       <input id="aiReplyText" type="text" maxlength="500" placeholder="اكتب ردك هنا..." onkeydown="if(event.key==='Enter')aiAdminSend()">
-       <button class="btn gold small" onclick="aiAdminSend()">إرسال الرد</button>
-      </div>
-     </div>
-    </div>
-   </div>
-
-   <!-- التصفير -->
-   <div id="resetPage" class="hidden">
-    <div class="pagehead"><div><h2>تصفير بيانات المنصة</h2></div></div>
-    <div class="panel"><h3>تصفير الفرقة المحددة فقط</h3><div class="notice">يحذف طلاب <b id="resetYearLabel"></b> وأكوادهم ومحاولاتهم ودرجاتهم فقط. الفرق الأخرى والامتحانات لا تتأثر.</div><button class="btn red" onclick="resetYearStudents()">تصفير طلاب هذه الفرقة</button></div>
-    <div class="panel"><h3>حذف جميع الطلاب في كل الفرق</h3>
-     <div class="notice">سيتم حذف ملفات الطلاب وأكوادهم وكل المحاولات والإجابات والدرجات. تبقى المواد والامتحانات والأسئلة كما هي. حسابات Supabase Auth الأصلية لن تُحذف. هذا الإجراء لا يمكن التراجع عنه.</div>
-     <button class="btn red" onclick="resetAllStudentData()">تصفير الطلاب والدرجات بالكامل</button>
-    </div>
-   </div>
-  </section>
- </div>
 </main>
 <div id="toast"></div>
 
@@ -646,27 +371,40 @@ function showPage(name,btn){
 
 /* ---------- الاستبيان ---------- */
 let SURVEY_ROWS=[];
+function svStat(label,value){
+ return '<div style="background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 2px 8px rgba(0,0,0,.06);min-width:0">'
+  +'<div class="muted" style="font-size:11.5px;margin-bottom:4px">'+label+'</div>'
+  +'<div style="font-weight:800;font-size:19px;line-height:1.2;word-break:break-word">'+value+'</div></div>';
+}
 async function loadSurvey(){
- const box=$('svList'); if(box)box.innerHTML='<div class="muted" style="padding:12px">جارٍ التحميل…</div>';
+ const box=$('svList'), stats=$('svStats');
+ if(box)box.innerHTML='<div class="muted" style="padding:8px;font-size:13px">جارٍ التحميل…</div>';
  try{
   const {data,error}=await db.rpc('survey_admin_list',{p_admin_password:ADMIN_PASSWORD});
   if(error)throw error;
-  if(!data||data.status!=='ok')throw new Error('تعذر تحميل الاستبيان');
+  if(!data||data.status!=='ok')throw new Error('unavailable');
   const rows=Array.isArray(data.rows)?data.rows:[];
   SURVEY_ROWS=rows;
   const web=rows.filter(r=>r.choice==='web').length, app=rows.filter(r=>r.choice==='app').length, tot=rows.length||0;
   const pct=n=>tot?Math.round(n*100/tot)+'%':'0%';
-  $('svTotal').textContent=tot;
-  $('svWebN').textContent=web+' ('+pct(web)+')';
-  $('svAppN').textContent=app+' ('+pct(app)+')';
-  $('svSpeedN').textContent=(data.avg_speed!=null?data.avg_speed:'—')+' / 5';
+  if(stats)stats.innerHTML=svStat('إجمالي الردود',tot)+svStat('اللينك (المتصفح)',web+' ('+pct(web)+')')+svStat('تطبيق أندرويد',app+' ('+pct(app)+')')+svStat('متوسط السرعة',(data.avg_speed!=null?data.avg_speed:'—')+' / 5');
   if(!box)return;
-  if(!tot){box.innerHTML='<div class="muted" style="padding:12px">لا توجد ردود بعد.</div>';return}
-  box.innerHTML='<table class="tbl"><thead><tr><th>التاريخ</th><th>الكود</th><th>الأفضل</th><th>السرعة</th><th>الشرح التفاعلي</th><th>سلبيات واقتراحات</th></tr></thead><tbody>'+
-   rows.map(r=>'<tr><td>'+esc(new Date(r.updated_at||r.created_at).toLocaleString('ar-EG'))+'</td><td>'+esc(r.student_code||'')+'</td><td>'+(r.choice==='app'?'تطبيق':(r.choice==='web'?'لينك':'—'))+'</td><td>'+(r.speed?esc(r.speed)+'/5':'—')+'</td><td>'+esc(r.opinion||'—')+'</td><td>'+esc(r.issues||'—')+'</td></tr>').join('')+
-   '</tbody></table>';
+  if(!tot){box.innerHTML='<div class="muted" style="padding:10px;font-size:13px">لا توجد ردود بعد.</div>';return}
+  const th='padding:8px 6px;font-size:11.5px;color:#475569;font-weight:700;text-align:right;border-bottom:2px solid #E2E8F0;white-space:nowrap';
+  const td='padding:8px 6px;font-size:12px;vertical-align:top;border-bottom:1px solid #EEF2F7;word-break:break-word;overflow-wrap:anywhere';
+  box.innerHTML='<table style="width:100%;border-collapse:collapse;table-layout:fixed;direction:rtl">'
+   +'<colgroup><col style="width:74px"><col style="width:56px"><col style="width:46px"><col style="width:42px"><col><col></colgroup>'
+   +'<thead><tr><th style="'+th+'">التاريخ</th><th style="'+th+'">الكود</th><th style="'+th+'">الأفضل</th><th style="'+th+'">السرعة</th><th style="'+th+'">الشرح التفاعلي</th><th style="'+th+'">سلبيات واقتراحات</th></tr></thead><tbody>'
+   +rows.map(r=>'<tr>'
+     +'<td style="'+td+'">'+esc(new Date(r.updated_at||r.created_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}))+'</td>'
+     +'<td style="'+td+'">'+esc(r.student_code||'')+'</td>'
+     +'<td style="'+td+'">'+(r.choice==='app'?'تطبيق':(r.choice==='web'?'لينك':'—'))+'</td>'
+     +'<td style="'+td+'">'+(r.speed?esc(r.speed)+'/5':'—')+'</td>'
+     +'<td style="'+td+'">'+esc(r.opinion||'—')+'</td>'
+     +'<td style="'+td+'">'+esc(r.issues||'—')+'</td></tr>').join('')
+   +'</tbody></table>';
  }catch(e){
-  if(box)box.innerHTML='<div class="muted" style="padding:12px">تعذر تحميل الاستبيان.</div>';
+  if(box)box.innerHTML='<div class="muted" style="padding:10px;font-size:13px">تعذر تحميل الاستبيان.</div>';
  }
 }
 function exportSurveyCsv(){

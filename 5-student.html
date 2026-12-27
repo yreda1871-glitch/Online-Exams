@@ -1586,7 +1586,8 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
       <div class="section-title-wrap"><h2>المكتبة الدراسية 📚</h2></div>
       <button class="btn small" onclick="loadLibrary()">تحديث</button>
     </div>
-    <div id="libraryList" class="library-grid">
+    <div id="seatEntryCard" role="button" tabindex="0" onclick="seatOpen&&seatOpen()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();seatOpen&&seatOpen()}" style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #E6EEF5;border-radius:16px;padding:14px 16px;margin-bottom:14px;cursor:pointer;box-shadow:0 4px 14px rgba(7,25,54,.07)"><span style="width:44px;height:44px;flex:0 0 auto;border-radius:12px;background:#EAF2FF;display:flex;align-items:center;justify-content:center;font-size:22px">🪑</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15px;color:#0D2B56">أرقام الجلوس</b><small style="display:block;font-size:12px;color:#64748B;margin-top:2px">اكتب اسمك وهتلاقي رقم مقعدك وبياناتك</small></span><span style="font-size:18px;color:#94A3B8">›</span></div>
+  <div id="libraryList" class="library-grid">
       <p class="muted">جارٍ تحميل الكتب والمذكرات...</p>
     </div>
    </div>
@@ -3655,4 +3656,6 @@ restoreStudent().catch(function(){}).then(function(){if(window.__bootReady)windo
  setTimeout(function(){ maybeShow(0); }, firstEntry?10000:3000);
 })();
 </script>
+<script src="18-seat-lookup.js"></script>
+<script src="19-seat-card-save.js"></script>
 </body>

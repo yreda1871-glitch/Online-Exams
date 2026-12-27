@@ -255,6 +255,7 @@ table{min-width:640px}th,td{padding:13px 14px;font-size:13px}th{background:#f2f7
     <button data-page="exams" onclick="showPage('exams',this)"><i>✎</i>الامتحانات</button>
     <button data-page="results" onclick="showPage('results',this)"><i>▥</i>النتائج</button>
     <button data-page="visits" onclick="showPage('visits',this)"><i>👁</i>الزيارات</button>
+    <button data-page="survey" onclick="showPage('survey',this)"><i>📝</i>الاستبيان</button>
     <button data-page="notifs" onclick="showPage('notifs',this)"><i>🔔</i>الإشعارات</button>
     <button data-page="library" onclick="showPage('library',this)"><i>📚</i>المكتبة</button>
     <button data-page="lessons" onclick="showPage('lessons',this)"><i>🎓</i>الشرح التفاعلي</button>
@@ -520,6 +521,17 @@ table{min-width:640px}th,td{padding:13px 14px;font-size:13px}th{background:#f2f7
   </section>
  </div>
 </main>
+<div id="surveyPage" class="hidden">
+ <div class="head"><div><h2>الاستبيان</h2><div class="muted">إجابات الطلبة على سؤال اللينك مقابل التطبيق، وملاحظاتهم.</div></div>
+  <div style="display:flex;gap:8px"><button class="btn light small" onclick="loadSurvey()">تحديث ↻</button><button class="btn gold small" onclick="exportSurveyCsv()">تصدير CSV ⬇</button></div></div>
+ <div class="stats">
+  <div class="stat"><small>إجمالي الردود</small><strong id="svTotal">—</strong></div>
+  <div class="stat"><small>اللينك (المتصفح)</small><strong id="svWebN">—</strong></div>
+  <div class="stat"><small>تطبيق أندرويد</small><strong id="svAppN">—</strong></div>
+  <div class="stat"><small>ردود فيها كلام</small><strong id="svTextN">—</strong></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>آخر الردود</h3><div id="svList" class="muted" style="padding:10px">جارٍ التحميل…</div></div>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -528,7 +540,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_Ug3xBkJESfI973ZpOeXLFA_wjPoExD-";
 const ADMIN_PASSWORD = "Yussefreda123@#$";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const DEFAULT_YEAR='الأولى', DEFAULT_DEPT='اللغة العربية';
-const PAGES=['overview','students','exams','results','visits','notifs','library','lessons','chat','assistant','verify','reset'];
+const PAGES=['overview','students','exams','results','visits','survey','notifs','library','lessons','chat','assistant','verify','reset'];
 const YEARS=['الأولى','الثانية','الثالثة','الرابعة'];
 const FIRST_YEAR_PASSWORD='2006';
 let year='الثانية';
@@ -620,6 +632,7 @@ function showPage(name,btn){
  if(name==='exams'){closeBuilder(true);loadExams()}
  if(name==='results')loadResults();
  if(name==='visits'){loadVisitStats();loadVisitGeo()}
+ if(name==='survey')loadSurvey();
  if(name==='notifs')loadPushStats();
  if(name==='library')loadBooks();
  if(name==='lessons')loadTeachingLessons();
@@ -630,6 +643,42 @@ function showPage(name,btn){
  window.scrollTo({top:0,behavior:'smooth'});
 }
 
+/* ---------- الاستبيان ---------- */
+let SURVEY_ROWS=[];
+async function loadSurvey(){
+ const box=$('svList'); if(box)box.innerHTML='<div class="muted" style="padding:12px">جارٍ التحميل…</div>';
+ try{
+  const {data,error}=await db.rpc('survey_admin_list',{p_admin_password:ADMIN_PASSWORD});
+  if(error)throw error;
+  if(!data||data.status!=='ok')throw new Error('تعذر تحميل الاستبيان');
+  const rows=Array.isArray(data.rows)?data.rows:[];
+  SURVEY_ROWS=rows;
+  const web=rows.filter(r=>r.choice==='web').length, app=rows.filter(r=>r.choice==='app').length, tot=rows.length||0;
+  const pct=n=>tot?Math.round(n*100/tot)+'%':'0%';
+  $('svTotal').textContent=tot;
+  $('svWebN').textContent=web+' ('+pct(web)+')';
+  $('svAppN').textContent=app+' ('+pct(app)+')';
+  $('svTextN').textContent=rows.filter(r=>r.feedback&&String(r.feedback).trim()).length;
+  if(!box)return;
+  if(!tot){box.innerHTML='<div class="muted" style="padding:12px">لا توجد ردود بعد.</div>';return}
+  box.innerHTML='<table class="tbl"><thead><tr><th>التاريخ</th><th>الكود</th><th>الاختيار</th><th>الملاحظة</th></tr></thead><tbody>'+
+   rows.map(r=>'<tr><td>'+esc(new Date(r.updated_at||r.created_at).toLocaleString('ar-EG'))+'</td><td>'+esc(r.student_code||'')+'</td><td>'+(r.choice==='app'?'تطبيق':'لينك')+'</td><td>'+esc(r.feedback||'—')+'</td></tr>').join('')+
+   '</tbody></table>';
+ }catch(e){
+  if(box)box.innerHTML='<div class="muted" style="padding:12px">تعذر تحميل الاستبيان.</div>';
+ }
+}
+function exportSurveyCsv(){
+ if(!SURVEY_ROWS.length){toast('لا توجد ردود للتصدير',true);return}
+ const head=['created_at','updated_at','student_code','choice','feedback','platform','app_version'];
+ const cell=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+ const csv=[head.join(',')].concat(SURVEY_ROWS.map(r=>head.map(h=>cell(r[h])).join(','))).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='survey-'+new Date().toISOString().slice(0,10)+'.csv';
+ document.body.appendChild(a); a.click(); a.remove();
+}
 /* ---------- الإشعارات ---------- */
 async function loadPushStats(){
  const sendsBox=$('notifSendsList'), enBox=$('notifEnabledList');

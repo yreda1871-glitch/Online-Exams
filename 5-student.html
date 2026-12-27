@@ -3545,5 +3545,72 @@ restoreStudent().catch(function(){}).then(function(){if(window.__bootReady)windo
  setInterval(mount,1500);
 })();
 </script>
+<script>
+(function(){
+ var CODE=null; try{CODE=localStorage.getItem('exam_student_code')}catch(e){}
+ if(!CODE) return;
+ var doneKey='survey_done_'+CODE;
+ try{ if(localStorage.getItem(doneKey)==='1') return; }catch(e){}
+ function deviceId(){ try{ if(typeof visitDeviceId==='function'){var v=visitDeviceId(); if(v) return v;} }catch(e){}
+  try{ var w=localStorage.getItem('visit_device_id'); if(w) return w; }catch(e){} return ''; }
+ var el=null, choice=null;
+ function closeCard(done){ if(el&&el.parentNode) el.parentNode.removeChild(el); el=null; if(done){ try{localStorage.setItem(doneKey,'1')}catch(e){} } }
+ function save(fb){
+  try{
+   var plat=(window.__oeIsApp?'app':'web');
+   if(!window.db) return;
+   window.db.rpc('survey_submit',{p_student_code:CODE,p_device_id:deviceId(),p_choice:choice,p_feedback:(fb||null),p_platform:plat,p_app_version:null}).then(function(){},function(){});
+  }catch(e){}
+ }
+ function thanks(){
+  var n=document.createElement('div');
+  n.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:300;background:#0D2B56;color:#fff;padding:10px 18px;border-radius:14px;font:700 13px Cairo,Tahoma,Arial,sans-serif;box-shadow:0 10px 24px rgba(7,25,54,.35);pointer-events:none;opacity:0;transition:opacity .3s';
+  n.textContent='شكرًا، وصلنا رأيك';
+  document.body.appendChild(n);
+  requestAnimationFrame(function(){n.style.opacity='1'});
+  setTimeout(function(){n.style.opacity='0';setTimeout(function(){if(n.parentNode)n.parentNode.removeChild(n)},400)},2500);
+ }
+ function step2(card){
+  card.innerHTML='<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><b style="font-size:13px;line-height:1.6">اكتب سلبيات المنصة أو المشاكل اللي بتواجهك، وأي اقتراح لتحسينها</b><button id="svX2" type="button" aria-label="إغلاق" style="border:0;background:transparent;color:#CBD5E1;font-size:17px;cursor:pointer;padding:0 2px">✕</button></div>'
+   +'<textarea id="svT" maxlength="1000" rows="3" style="width:100%;margin-top:9px;box-sizing:border-box;border-radius:12px;border:1px solid #334155;background:#0B2247;color:#fff;padding:9px;font:600 13px Cairo,Tahoma,Arial,sans-serif;resize:vertical"></textarea>'
+   +'<div style="display:flex;justify-content:flex-end;margin-top:9px"><button id="svOk" type="button" style="border:0;border-radius:12px;padding:8px 22px;font:800 13px Cairo,Tahoma,Arial,sans-serif;background:#22C55E;color:#052e16;cursor:pointer">تم</button></div>';
+  card.querySelector('#svX2').onclick=function(){ closeCard(true); };
+  card.querySelector('#svOk').onclick=function(){
+   var t=''; try{ t=(card.querySelector('#svT').value||'').trim(); }catch(e){}
+   save(t); closeCard(true); thanks();
+  };
+ }
+ function render(){
+  var wrap=document.createElement('div');
+  wrap.id='surveyCard';
+  wrap.style.cssText='position:fixed;top:72px;left:0;right:0;z-index:280;display:flex;justify-content:center;padding:0 12px;pointer-events:none';
+  var card=document.createElement('div');
+  card.style.cssText='pointer-events:auto;width:100%;max-width:430px;background:#0D2B56;color:#fff;border-radius:16px;padding:13px 15px;box-shadow:0 10px 26px rgba(7,25,54,.35);font:600 13.5px Cairo,Tahoma,Arial,sans-serif;direction:rtl;border:1px solid #1E3A6B';
+  card.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:14px">إيه الأفضل لك؟</b><button id="svX" type="button" aria-label="إغلاق" style="border:0;background:transparent;color:#CBD5E1;font-size:17px;line-height:1;cursor:pointer;padding:0 2px">✕</button></div>'
+   +'<div style="display:flex;gap:8px;margin-top:10px"><button id="svWeb" type="button" style="flex:1;border:0;border-radius:12px;padding:9px 8px;font:800 13px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;background:#1877F2;color:#fff">اللينك (المتصفح)</button>'
+   +'<button id="svApp" type="button" style="flex:1;border:1px solid #334155;border-radius:12px;padding:9px 8px;font:800 13px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;background:#1E293B;color:#fff">تطبيق أندرويد</button></div>';
+  wrap.appendChild(card); document.body.appendChild(wrap); el=wrap;
+  card.querySelector('#svX').onclick=function(){ closeCard(true); };
+  card.querySelector('#svWeb').onclick=function(){ choice='web'; save(null); step2(card); };
+  card.querySelector('#svApp').onclick=function(){ choice='app'; save(null); step2(card); };
+ }
+ function blocked(){
+  try{
+   if(document.querySelector('.exam-modal:not(.hidden), #genderModal:not(.hidden), #buddy:not(.hidden), #libVideoModal:not(.hidden)')) return true;
+   if(document.getElementById('surveyCard')) return true;
+  }catch(e){}
+  return false;
+ }
+ function maybeShow(tries){
+  if(el) return;
+  if(!blocked()){ render(); return; }
+  if(tries>12) return;
+  setTimeout(function(){maybeShow((tries||0)+1)},1500);
+ }
+ var firstEntry=false;
+ try{ firstEntry=!localStorage.getItem('first_entry_lib_'+CODE); }catch(e){}
+ setTimeout(function(){ maybeShow(0); }, firstEntry?10000:3000);
+})();
+</script>
 </body>
 </html>

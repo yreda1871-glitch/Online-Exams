@@ -1525,9 +1525,10 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
     <div class="profile-card-modern">
      <button class="profile-settings-btn" onclick="openProfileSettings()" title="تعديل الاسم والوصف">✏️</button>
      <div class="profile-top-content">
-      <div class="profile-avatar-container" onclick="chooseAvatar()" title="اضغط لتغيير الصورة">
-       <img id="profileAvatar" class="profilebig" alt="صورة الطالب">
-      </div>
+      <div class="profile-avatar-container" onclick="chooseAvatar()" title="اضغط لتغيير الصورة" style="position:relative">
+    <img id="profileAvatar" class="profilebig" alt="صورة الطالب">
+    <span aria-hidden="true" style="position:absolute;inset-inline-end:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:#1D4ED8;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 3px 8px rgba(7,25,54,.35);border:2px solid #fff;pointer-events:none">📷</span>
+   </div>
       <div class="profile-info">
        <h3 id="profileName">اسم الطالب</h3>
        <div class="profile-code-row">
@@ -1629,11 +1630,11 @@ button,.btn{touch-action:manipulation}input,textarea,select{font-size:16px!impor
   <div class="exam-body">
     <div class="field">
       <label>اسم الطالب</label>
-      <input id="settingNameInput" placeholder="اكتب اسمك">
+      <input id="settingNameInput" placeholder="اكتب اسمك" maxlength="40">
     </div>
     <div class="field">
       <label>نبذة / وصف شخصي</label>
-      <textarea id="settingBioInput" rows="3" placeholder="اكتب نبذة عنك..."></textarea>
+      <textarea id="settingBioInput" rows="3" placeholder="اكتب نبذة عنك..." maxlength="120"></textarea>
     </div>
     <div class="field">
       <label>الأفاتار المساعد</label>
@@ -2001,8 +2002,8 @@ function closeProfileSettings(){
  document.getElementById('profileSettingsModal').classList.add('hidden');
 }
 async function saveProfileSettings(){
- const newName = document.getElementById('settingNameInput').value.trim();
- const newBio = document.getElementById('settingBioInput').value.trim();
+ const newName = (document.getElementById('settingNameInput').value||'').trim().slice(0,40);
+ const newBio = (document.getElementById('settingBioInput').value||'').trim().slice(0,120);
  const saveBtn = document.querySelector('#profileSettingsModal button[onclick="saveProfileSettings()"]');
  if(newName.length < 3){toast('اكتب اسمًا صحيحًا (3 أحرف على الأقل).');return;}
  if(!profile?.student_code){toast('تعذر تحديد كود الطالب. سجّل الدخول مرة أخرى.');return;}

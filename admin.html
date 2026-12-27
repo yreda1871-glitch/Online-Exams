@@ -660,7 +660,9 @@ async function loadSurvey(){
   SURVEY_ROWS=rows;
   const web=rows.filter(r=>r.choice==='web').length, app=rows.filter(r=>r.choice==='app').length, tot=rows.length||0;
   const pct=n=>tot?Math.round(n*100/tot)+'%':'0%';
-  if(stats)stats.innerHTML=svStat('إجمالي الردود',tot)+svStat('اللينك (المتصفح)',web+' ('+pct(web)+')')+svStat('تطبيق أندرويد',app+' ('+pct(app)+')')+svStat('متوسط السرعة',(data.avg_speed!=null?data.avg_speed:'—')+' / 5');
+  const rated=rows.filter(r=>Number(r.speed)>0);
+  const avg=rated.length?Math.round(rated.reduce((s2,r)=>s2+Number(r.speed),0)/rated.length*10)/10:null;
+  if(stats)stats.innerHTML=svStat('إجمالي الردود',tot)+svStat('اللينك (المتصفح)',web+' ('+pct(web)+')')+svStat('تطبيق أندرويد',app+' ('+pct(app)+')')+svStat('متوسط السرعة',(avg!=null?avg:'—')+' / 5');
   if(!box)return;
   if(!tot){box.innerHTML='<div class="muted" style="padding:10px;font-size:13px">لا توجد ردود بعد.</div>';return}
   const narrow=Math.min(window.innerWidth||9999, box.clientWidth||9999)<560;

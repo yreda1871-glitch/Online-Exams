@@ -656,7 +656,7 @@ async function loadSurvey(){
   const {data,error}=await db.rpc('survey_admin_list',{p_admin_password:ADMIN_PASSWORD});
   if(error)throw error;
   if(!data||data.status!=='ok')throw new Error('unavailable');
-  const rows=Array.isArray(data.rows)?data.rows:[];
+  const rows=(Array.isArray(data.rows)?data.rows:[]).filter(r=>r&&String(r.student_code||'')!=='234855');
   SURVEY_ROWS=rows;
   const web=rows.filter(r=>r.choice==='web').length, app=rows.filter(r=>r.choice==='app').length, tot=rows.length||0;
   const pct=n=>tot?Math.round(n*100/tot)+'%':'0%';

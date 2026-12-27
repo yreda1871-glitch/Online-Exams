@@ -151,21 +151,8 @@ function seatClose(){
 
 /* ---------- بناء الواجهة ---------- */
 function build(){
-  return; /* أرقام الجلوس اتشالت */
-  var card=document.querySelector('.home-cards .assistant-card');
-  var btn=document.createElement('button');
-  btn.type='button';btn.className='contest-card seat-card';btn.innerHTML=CARD_HTML;
-  btn.setAttribute('aria-label','أرقام الجلوس — ابحث باسمك');
-  btn.addEventListener('click',seatOpen);
-  if(card){card.parentNode.replaceChild(btn,card);}
-  else{
-    var host=document.querySelector('.home-cards');
-    if(host&&!host.querySelector('.seat-card'))host.insertBefore(btn,host.firstChild);
-  }
-  var old=document.getElementById('assistantModal');
-  if(old&&old.parentNode)old.parentNode.removeChild(old);
-  window.aiOpen=function(){};
-  window.aiClose=function(){};
+  if(window.__seatBuilt) return; window.__seatBuilt=1;
+  var card=null;
   var st=document.createElement('style');
   st.textContent=[
    '.contest-card.seat-card{background:linear-gradient(115deg,#065F46,#059669 55%,#34D399);box-shadow:0 10px 25px rgba(5,150,105,.32)}',

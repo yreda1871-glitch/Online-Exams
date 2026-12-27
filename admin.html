@@ -247,6 +247,18 @@ table{min-width:640px}th,td{padding:13px 14px;font-size:13px}th{background:#f2f7
 </section>
 
 <main id="adminView" class="wrap hidden">
+<div id="surveyPage" class="hidden">
+ <div class="head"><div><h2>الاستبيان</h2><div class="muted">إجابات الطلبة على سؤال اللينك مقابل التطبيق، وملاحظاتهم.</div></div>
+  <div style="display:flex;gap:8px"><button class="btn light small" onclick="loadSurvey()">تحديث ↻</button><button class="btn gold small" onclick="exportSurveyCsv()">تصدير CSV ⬇</button></div></div>
+ <div class="stats">
+  <div class="stat"><small>إجمالي الردود</small><strong id="svTotal">—</strong></div>
+  <div class="stat"><small>اللينك (المتصفح)</small><strong id="svWebN">—</strong></div>
+  <div class="stat"><small>تطبيق أندرويد</small><strong id="svAppN">—</strong></div>
+  <div class="stat"><small>متوسط سرعة المنصة</small><strong id="svSpeedN">—</strong></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>آخر الردود</h3><div id="svList" class="muted" style="padding:10px">جارٍ التحميل…</div></div>
+</div>
+
  <div class="layout">
   <aside class="side" id="side">
    <div class="nav">
@@ -520,17 +532,6 @@ table{min-width:640px}th,td{padding:13px 14px;font-size:13px}th{background:#f2f7
    </div>
   </section>
  </div>
-<div id="surveyPage" class="hidden">
- <div class="head"><div><h2>الاستبيان</h2><div class="muted">إجابات الطلبة على سؤال اللينك مقابل التطبيق، وملاحظاتهم.</div></div>
-  <div style="display:flex;gap:8px"><button class="btn light small" onclick="loadSurvey()">تحديث ↻</button><button class="btn gold small" onclick="exportSurveyCsv()">تصدير CSV ⬇</button></div></div>
- <div class="stats">
-  <div class="stat"><small>إجمالي الردود</small><strong id="svTotal">—</strong></div>
-  <div class="stat"><small>اللينك (المتصفح)</small><strong id="svWebN">—</strong></div>
-  <div class="stat"><small>تطبيق أندرويد</small><strong id="svAppN">—</strong></div>
-  <div class="stat"><small>متوسط سرعة المنصة</small><strong id="svSpeedN">—</strong></div>
- </div>
- <div class="card" style="margin-top:14px"><h3>آخر الردود</h3><div id="svList" class="muted" style="padding:10px">جارٍ التحميل…</div></div>
-</div>
 </main>
 <div id="toast"></div>
 

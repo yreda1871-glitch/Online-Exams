@@ -3547,6 +3547,9 @@ restoreStudent().catch(function(){}).then(function(){if(window.__bootReady)windo
 </script>
 <script>
 (function(){
+ var SURVEY_ENABLED=false;
+ try{ if(localStorage.getItem('survey_force_on')==='1') SURVEY_ENABLED=true; }catch(e){}
+ if(!SURVEY_ENABLED) return;
  var CODE=null; try{CODE=localStorage.getItem('exam_student_code')}catch(e){}
  if(!CODE) return;
  var doneKey='survey_done_'+CODE;

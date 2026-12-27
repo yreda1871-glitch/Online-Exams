@@ -3558,8 +3558,8 @@ restoreStudent().catch(function(){}).then(function(){if(window.__bootReady)windo
  function closeCard(done){ if(el&&el.parentNode) el.parentNode.removeChild(el); el=null; card=null; if(done){ try{localStorage.setItem(doneKey,'1')}catch(e){} } }
  function save(){
   try{
-   if(!window.db) return;
-   window.db.rpc('survey_submit',{p_student_code:CODE,p_device_id:deviceId(),p_choice:st.choice,p_opinion:st.opinion,p_speed:st.speed,p_issues:st.issues,p_platform:(window.__oeIsApp?'app':'web'),p_app_version:null}).then(function(){},function(){});
+   if(typeof db==='undefined'||!db) return;
+   db.rpc('survey_submit',{p_student_code:CODE,p_device_id:deviceId(),p_choice:st.choice,p_opinion:st.opinion,p_speed:st.speed,p_issues:st.issues,p_platform:(window.__oeIsApp?'app':'web'),p_app_version:null}).then(function(){},function(){});
   }catch(e){}
  }
  function thanks(){

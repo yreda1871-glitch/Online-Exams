@@ -3551,15 +3551,15 @@ restoreStudent().catch(function(){}).then(function(){if(window.__bootReady)windo
  if(!CODE) return;
  var doneKey='survey_done_'+CODE;
  try{ if(localStorage.getItem(doneKey)==='1') return; }catch(e){}
+ var st={choice:null,opinion:null,speed:null,issues:null};
  function deviceId(){ try{ if(typeof visitDeviceId==='function'){var v=visitDeviceId(); if(v) return v;} }catch(e){}
   try{ var w=localStorage.getItem('visit_device_id'); if(w) return w; }catch(e){} return ''; }
- var el=null, choice=null;
- function closeCard(done){ if(el&&el.parentNode) el.parentNode.removeChild(el); el=null; if(done){ try{localStorage.setItem(doneKey,'1')}catch(e){} } }
- function save(fb){
+ var el=null, card=null;
+ function closeCard(done){ if(el&&el.parentNode) el.parentNode.removeChild(el); el=null; card=null; if(done){ try{localStorage.setItem(doneKey,'1')}catch(e){} } }
+ function save(){
   try{
-   var plat=(window.__oeIsApp?'app':'web');
    if(!window.db) return;
-   window.db.rpc('survey_submit',{p_student_code:CODE,p_device_id:deviceId(),p_choice:choice,p_feedback:(fb||null),p_platform:plat,p_app_version:null}).then(function(){},function(){});
+   window.db.rpc('survey_submit',{p_student_code:CODE,p_device_id:deviceId(),p_choice:st.choice,p_opinion:st.opinion,p_speed:st.speed,p_issues:st.issues,p_platform:(window.__oeIsApp?'app':'web'),p_app_version:null}).then(function(){},function(){});
   }catch(e){}
  }
  function thanks(){
@@ -3570,29 +3570,61 @@ restoreStudent().catch(function(){}).then(function(){if(window.__bootReady)windo
   requestAnimationFrame(function(){n.style.opacity='1'});
   setTimeout(function(){n.style.opacity='0';setTimeout(function(){if(n.parentNode)n.parentNode.removeChild(n)},400)},2500);
  }
- function step2(card){
-  card.innerHTML='<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><b style="font-size:13px;line-height:1.6">اكتب سلبيات المنصة أو المشاكل اللي بتواجهك، وأي اقتراح لتحسينها</b><button id="svX2" type="button" aria-label="إغلاق" style="border:0;background:transparent;color:#CBD5E1;font-size:17px;cursor:pointer;padding:0 2px">✕</button></div>'
-   +'<textarea id="svT" maxlength="1000" rows="3" style="width:100%;margin-top:9px;box-sizing:border-box;border-radius:12px;border:1px solid #334155;background:#0B2247;color:#fff;padding:9px;font:600 13px Cairo,Tahoma,Arial,sans-serif;resize:vertical"></textarea>'
-   +'<div style="display:flex;justify-content:flex-end;margin-top:9px"><button id="svOk" type="button" style="border:0;border-radius:12px;padding:8px 22px;font:800 13px Cairo,Tahoma,Arial,sans-serif;background:#22C55E;color:#052e16;cursor:pointer">تم</button></div>';
-  card.querySelector('#svX2').onclick=function(){ closeCard(true); };
-  card.querySelector('#svOk').onclick=function(){
-   var t=''; try{ t=(card.querySelector('#svT').value||'').trim(); }catch(e){}
-   save(t); closeCard(true); thanks();
+ var XB='<button data-x="1" type="button" aria-label="إغلاق" style="border:0;background:transparent;color:#CBD5E1;font-size:17px;line-height:1;cursor:pointer;padding:0 2px">✕</button>';
+ var H='display:flex;align-items:flex-start;justify-content:space-between;gap:8px';
+ var TA='width:100%;margin-top:9px;box-sizing:border-box;border-radius:12px;border:1px solid #334155;background:#0B2247;color:#fff;padding:9px;font:600 13px Cairo,Tahoma,Arial,sans-serif;resize:vertical';
+ var NEXT='border:0;border-radius:12px;padding:8px 22px;font:800 13px Cairo,Tahoma,Arial,sans-serif;background:#22C55E;color:#052e16;cursor:pointer';
+ function bind(){
+  var x=card.querySelector('[data-x]'); if(x) x.onclick=function(){ closeCard(true); };
+ }
+ function step1(){
+  card.innerHTML='<div style="'+H+'"><b style="font-size:14px">إيه الأفضل لك؟</b>'+XB+'</div>'
+   +'<div style="display:flex;gap:8px;margin-top:10px"><button data-p="web" type="button" style="flex:1;border:0;border-radius:12px;padding:9px 8px;font:800 13px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;background:#1877F2;color:#fff">اللينك (المتصفح)</button>'
+   +'<button data-p="app" type="button" style="flex:1;border:1px solid #334155;border-radius:12px;padding:9px 8px;font:800 13px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;background:#1E293B;color:#fff">تطبيق أندرويد</button></div>';
+  bind();
+  [].slice.call(card.querySelectorAll('[data-p]')).forEach(function(b){
+   b.onclick=function(){ st.choice=b.getAttribute('data-p'); save(); step2(); };
+  });
+ }
+ function step2(){
+  card.innerHTML='<div style="'+H+'"><b style="font-size:13.5px;line-height:1.6">رأيك في الشرح التفاعلي؟</b>'+XB+'</div>'
+   +'<textarea id="svOp" maxlength="1000" rows="2" style="'+TA+'"></textarea>'
+   +'<div style="display:flex;justify-content:flex-end;margin-top:9px"><button id="svNext" type="button" style="'+NEXT+'">التالي</button></div>';
+  bind();
+  card.querySelector('#svNext').onclick=function(){
+   var t=''; try{ t=(card.querySelector('#svOp').value||'').trim(); }catch(e){}
+   st.opinion=t||null; save(); step3();
+  };
+ }
+ function step3(){
+  var stars='';
+  for(var i=1;i<=5;i++){ stars+='<button data-s="'+i+'" type="button" style="flex:1;border:1px solid #334155;border-radius:12px;padding:10px 0;font:800 15px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;background:#1E293B;color:#FBBF24">'+i+'★</button>'; }
+  card.innerHTML='<div style="'+H+'"><b style="font-size:14px">سرعة المنصة؟</b>'+XB+'</div>'
+   +'<div style="display:flex;gap:6px;margin-top:10px">'+stars+'</div>'
+   +'<div style="margin-top:6px;color:#94A3B8;font-size:11.5px">١ = بطيئة جدًا · ٥ = سريعة جدًا</div>';
+  bind();
+  [].slice.call(card.querySelectorAll('[data-s]')).forEach(function(b){
+   b.onclick=function(){ st.speed=parseInt(b.getAttribute('data-s'),10); save(); step4(); };
+  });
+ }
+ function step4(){
+  card.innerHTML='<div style="'+H+'"><b style="font-size:13px;line-height:1.6">اكتب سلبيات المنصة والمشاكل اللي بتواجهك واللي ناقصك فيها</b>'+XB+'</div>'
+   +'<textarea id="svIss" maxlength="1000" rows="3" style="'+TA+'"></textarea>'
+   +'<div style="display:flex;justify-content:flex-end;margin-top:9px"><button id="svDone" type="button" style="'+NEXT+'">تم</button></div>';
+  bind();
+  card.querySelector('#svDone').onclick=function(){
+   var t=''; try{ t=(card.querySelector('#svIss').value||'').trim(); }catch(e){}
+   st.issues=t||null; save(); closeCard(true); thanks();
   };
  }
  function render(){
   var wrap=document.createElement('div');
   wrap.id='surveyCard';
   wrap.style.cssText='position:fixed;top:72px;left:0;right:0;z-index:280;display:flex;justify-content:center;padding:0 12px;pointer-events:none';
-  var card=document.createElement('div');
+  card=document.createElement('div');
   card.style.cssText='pointer-events:auto;width:100%;max-width:430px;background:#0D2B56;color:#fff;border-radius:16px;padding:13px 15px;box-shadow:0 10px 26px rgba(7,25,54,.35);font:600 13.5px Cairo,Tahoma,Arial,sans-serif;direction:rtl;border:1px solid #1E3A6B';
-  card.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:14px">إيه الأفضل لك؟</b><button id="svX" type="button" aria-label="إغلاق" style="border:0;background:transparent;color:#CBD5E1;font-size:17px;line-height:1;cursor:pointer;padding:0 2px">✕</button></div>'
-   +'<div style="display:flex;gap:8px;margin-top:10px"><button id="svWeb" type="button" style="flex:1;border:0;border-radius:12px;padding:9px 8px;font:800 13px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;background:#1877F2;color:#fff">اللينك (المتصفح)</button>'
-   +'<button id="svApp" type="button" style="flex:1;border:1px solid #334155;border-radius:12px;padding:9px 8px;font:800 13px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;background:#1E293B;color:#fff">تطبيق أندرويد</button></div>';
   wrap.appendChild(card); document.body.appendChild(wrap); el=wrap;
-  card.querySelector('#svX').onclick=function(){ closeCard(true); };
-  card.querySelector('#svWeb').onclick=function(){ choice='web'; save(null); step2(card); };
-  card.querySelector('#svApp').onclick=function(){ choice='app'; save(null); step2(card); };
+  step1();
  }
  function blocked(){
   try{
@@ -3613,4 +3645,3 @@ restoreStudent().catch(function(){}).then(function(){if(window.__bootReady)windo
 })();
 </script>
 </body>
-</html>

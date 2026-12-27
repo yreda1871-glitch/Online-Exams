@@ -528,7 +528,7 @@ table{min-width:640px}th,td{padding:13px 14px;font-size:13px}th{background:#f2f7
   <div class="stat"><small>إجمالي الردود</small><strong id="svTotal">—</strong></div>
   <div class="stat"><small>اللينك (المتصفح)</small><strong id="svWebN">—</strong></div>
   <div class="stat"><small>تطبيق أندرويد</small><strong id="svAppN">—</strong></div>
-  <div class="stat"><small>ردود فيها كلام</small><strong id="svTextN">—</strong></div>
+  <div class="stat"><small>متوسط سرعة المنصة</small><strong id="svSpeedN">—</strong></div>
  </div>
  <div class="card" style="margin-top:14px"><h3>آخر الردود</h3><div id="svList" class="muted" style="padding:10px">جارٍ التحميل…</div></div>
 </div>
@@ -658,11 +658,11 @@ async function loadSurvey(){
   $('svTotal').textContent=tot;
   $('svWebN').textContent=web+' ('+pct(web)+')';
   $('svAppN').textContent=app+' ('+pct(app)+')';
-  $('svTextN').textContent=rows.filter(r=>r.feedback&&String(r.feedback).trim()).length;
+  $('svSpeedN').textContent=(data.avg_speed!=null?data.avg_speed:'—')+' / 5';
   if(!box)return;
   if(!tot){box.innerHTML='<div class="muted" style="padding:12px">لا توجد ردود بعد.</div>';return}
-  box.innerHTML='<table class="tbl"><thead><tr><th>التاريخ</th><th>الكود</th><th>الاختيار</th><th>الملاحظة</th></tr></thead><tbody>'+
-   rows.map(r=>'<tr><td>'+esc(new Date(r.updated_at||r.created_at).toLocaleString('ar-EG'))+'</td><td>'+esc(r.student_code||'')+'</td><td>'+(r.choice==='app'?'تطبيق':'لينك')+'</td><td>'+esc(r.feedback||'—')+'</td></tr>').join('')+
+  box.innerHTML='<table class="tbl"><thead><tr><th>التاريخ</th><th>الكود</th><th>الأفضل</th><th>السرعة</th><th>الشرح التفاعلي</th><th>سلبيات واقتراحات</th></tr></thead><tbody>'+
+   rows.map(r=>'<tr><td>'+esc(new Date(r.updated_at||r.created_at).toLocaleString('ar-EG'))+'</td><td>'+esc(r.student_code||'')+'</td><td>'+(r.choice==='app'?'تطبيق':(r.choice==='web'?'لينك':'—'))+'</td><td>'+(r.speed?esc(r.speed)+'/5':'—')+'</td><td>'+esc(r.opinion||'—')+'</td><td>'+esc(r.issues||'—')+'</td></tr>').join('')+
    '</tbody></table>';
  }catch(e){
   if(box)box.innerHTML='<div class="muted" style="padding:12px">تعذر تحميل الاستبيان.</div>';
@@ -670,7 +670,7 @@ async function loadSurvey(){
 }
 function exportSurveyCsv(){
  if(!SURVEY_ROWS.length){toast('لا توجد ردود للتصدير',true);return}
- const head=['created_at','updated_at','student_code','choice','feedback','platform','app_version'];
+ const head=['created_at','updated_at','student_code','choice','speed','opinion','issues','platform','app_version'];
  const cell=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
  const csv=[head.join(',')].concat(SURVEY_ROWS.map(r=>head.map(h=>cell(r[h])).join(','))).join('\r\n');
  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});

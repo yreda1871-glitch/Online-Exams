@@ -657,7 +657,7 @@ async function loadSurvey(){
   if(error)throw error;
   if(!data||data.status!=='ok')throw new Error('unavailable');
   const TEST_CODE='234855';
-  const TEST_DEVICES=['7a5d9c54-0705-40e5-8d20-c2795b9d11a9','bc1cf985-67e2-463b-a23f-b8535a2d510d'];
+  const TEST_DEVICES=['7a5d9c54-0705-40e5-8d20-c2795b9d11a9','bc1cf985-67e2-463b-a23f-b8535a2d510d','39ba9eac-dc05-421e-b2b6-20e6d2409ecb','5e87f72e-8723-4720-b9dd-aa41e1ffc8c3'];
   const isTest=r=>!!r&&TEST_DEVICES.indexOf(String(r.device_id||''))>=0;
   window.__svIsTest=isTest;
   const rows=(Array.isArray(data.rows)?data.rows:[]).filter(r=>!isTest(r));

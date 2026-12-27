@@ -3555,7 +3555,13 @@ restoreStudent().catch(function(){}).then(function(){if(window.__bootReady)windo
  function deviceId(){ try{ if(typeof visitDeviceId==='function'){var v=visitDeviceId(); if(v) return v;} }catch(e){}
   try{ var w=localStorage.getItem('visit_device_id'); if(w) return w; }catch(e){} return ''; }
  var el=null, card=null;
- function closeCard(done){ if(el&&el.parentNode) el.parentNode.removeChild(el); el=null; card=null; if(done){ try{localStorage.setItem(doneKey,'1')}catch(e){} } }
+ function closeCard(done){
+  if(el&&el.parentNode) el.parentNode.removeChild(el);
+  el=null; card=null;
+  try{ document.documentElement.style.overflow=''; document.body.style.overflow=''; }catch(e){}
+  try{ if(window.__svFitOff){ window.__svFitOff(); window.__svFitOff=null; } }catch(e){}
+  if(done){ try{localStorage.setItem(doneKey,'1')}catch(e){} }
+ }
  function save(){
   try{
    if(typeof db==='undefined'||!db) return;
@@ -3570,27 +3576,21 @@ restoreStudent().catch(function(){}).then(function(){if(window.__bootReady)windo
   requestAnimationFrame(function(){n.style.opacity='1'});
   setTimeout(function(){n.style.opacity='0';setTimeout(function(){if(n.parentNode)n.parentNode.removeChild(n)},400)},2500);
  }
- var XB='<button data-x="1" type="button" aria-label="إغلاق" style="border:0;background:transparent;color:#CBD5E1;font-size:17px;line-height:1;cursor:pointer;padding:0 2px">✕</button>';
- var H='display:flex;align-items:flex-start;justify-content:space-between;gap:8px';
- var TA='width:100%;margin-top:9px;box-sizing:border-box;border-radius:12px;border:1px solid #334155;background:#0B2247;color:#fff;padding:9px;font:600 13px Cairo,Tahoma,Arial,sans-serif;resize:vertical';
- var NEXT='border:0;border-radius:12px;padding:8px 22px;font:800 13px Cairo,Tahoma,Arial,sans-serif;background:#22C55E;color:#052e16;cursor:pointer';
- function bind(){
-  var x=card.querySelector('[data-x]'); if(x) x.onclick=function(){ closeCard(true); };
- }
+ var H='display:flex;align-items:center;justify-content:space-between;gap:8px';
+ var TA='width:100%;margin-top:10px;box-sizing:border-box;border-radius:12px;border:1px solid #334155;background:#0B2247;color:#fff;padding:10px;font:600 13px Cairo,Tahoma,Arial,sans-serif;resize:none';
+ var NEXT='border:0;border-radius:12px;padding:9px 24px;font:800 13px Cairo,Tahoma,Arial,sans-serif;background:#22C55E;color:#052e16;cursor:pointer';
  function step1(){
-  card.innerHTML='<div style="'+H+'"><b style="font-size:14px">إيه الأفضل لك؟</b>'+XB+'</div>'
-   +'<div style="display:flex;gap:8px;margin-top:10px"><button data-p="web" type="button" style="flex:1;border:0;border-radius:12px;padding:9px 8px;font:800 13px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;background:#1877F2;color:#fff">اللينك (المتصفح)</button>'
-   +'<button data-p="app" type="button" style="flex:1;border:1px solid #334155;border-radius:12px;padding:9px 8px;font:800 13px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;background:#1E293B;color:#fff">تطبيق أندرويد</button></div>';
-  bind();
+  card.innerHTML='<div style="'+H+'"><b style="font-size:15px">إيه الأفضل لك؟</b></div>'
+   +'<div style="display:flex;gap:8px;margin-top:12px"><button data-p="web" type="button" style="flex:1;border:0;border-radius:12px;padding:11px 8px;font:800 13px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;background:#1877F2;color:#fff">اللينك (المتصفح)</button>'
+   +'<button data-p="app" type="button" style="flex:1;border:1px solid #334155;border-radius:12px;padding:11px 8px;font:800 13px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;background:#1E293B;color:#fff">تطبيق أندرويد</button></div>';
   [].slice.call(card.querySelectorAll('[data-p]')).forEach(function(b){
    b.onclick=function(){ st.choice=b.getAttribute('data-p'); save(); step2(); };
   });
  }
  function step2(){
-  card.innerHTML='<div style="'+H+'"><b style="font-size:13.5px;line-height:1.6">رأيك في الشرح التفاعلي؟</b>'+XB+'</div>'
+  card.innerHTML='<div style="'+H+'"><b style="font-size:14px;line-height:1.6">رأيك في الشرح التفاعلي؟</b></div>'
    +'<textarea id="svOp" maxlength="1000" rows="2" style="'+TA+'"></textarea>'
-   +'<div style="display:flex;justify-content:flex-end;margin-top:9px"><button id="svNext" type="button" style="'+NEXT+'">التالي</button></div>';
-  bind();
+   +'<div style="display:flex;justify-content:flex-end;margin-top:10px"><button id="svNext" type="button" style="'+NEXT+'">التالي</button></div>';
   card.querySelector('#svNext').onclick=function(){
    var t=''; try{ t=(card.querySelector('#svOp').value||'').trim(); }catch(e){}
    st.opinion=t||null; save(); step3();
@@ -3598,20 +3598,18 @@ restoreStudent().catch(function(){}).then(function(){if(window.__bootReady)windo
  }
  function step3(){
   var stars='';
-  for(var i=1;i<=5;i++){ stars+='<button data-s="'+i+'" type="button" style="flex:1;border:1px solid #334155;border-radius:12px;padding:10px 0;font:800 15px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;background:#1E293B;color:#FBBF24">'+i+'★</button>'; }
-  card.innerHTML='<div style="'+H+'"><b style="font-size:14px">سرعة المنصة؟</b>'+XB+'</div>'
-   +'<div style="display:flex;gap:6px;margin-top:10px">'+stars+'</div>'
-   +'<div style="margin-top:6px;color:#94A3B8;font-size:11.5px;line-height:1.5">اضغط رقمًا: ١ بطيئة جدًا، و٥ سريعة جدًا</div>';
-  bind();
+  for(var i=1;i<=5;i++){ stars+='<button data-s="'+i+'" type="button" style="flex:1;border:1px solid #334155;border-radius:12px;padding:11px 0;font:800 15px Cairo,Tahoma,Arial,sans-serif;cursor:pointer;background:#1E293B;color:#FBBF24">'+i+'★</button>'; }
+  card.innerHTML='<div style="'+H+'"><b style="font-size:15px">سرعة المنصة؟</b></div>'
+   +'<div style="display:flex;gap:6px;margin-top:12px">'+stars+'</div>'
+   +'<div style="margin-top:7px;color:#94A3B8;font-size:11.5px;line-height:1.5">اضغط رقمًا: ١ بطيئة جدًا، و٥ سريعة جدًا</div>';
   [].slice.call(card.querySelectorAll('[data-s]')).forEach(function(b){
    b.onclick=function(){ st.speed=parseInt(b.getAttribute('data-s'),10); save(); step4(); };
   });
  }
  function step4(){
-  card.innerHTML='<div style="'+H+'"><b style="font-size:13px;line-height:1.6">اكتب سلبيات المنصة والمشاكل اللي بتواجهك واللي ناقصك فيها</b>'+XB+'</div>'
+  card.innerHTML='<div style="'+H+'"><b style="font-size:14px;line-height:1.6">اكتب سلبيات المنصة والمشاكل اللي بتواجهك واللي ناقصك فيها</b></div>'
    +'<textarea id="svIss" maxlength="1000" rows="3" style="'+TA+'"></textarea>'
-   +'<div style="display:flex;justify-content:flex-end;margin-top:9px"><button id="svDone" type="button" style="'+NEXT+'">تم</button></div>';
-  bind();
+   +'<div style="display:flex;justify-content:flex-end;margin-top:10px"><button id="svDone" type="button" style="'+NEXT+'">تم</button></div>';
   card.querySelector('#svDone').onclick=function(){
    var t=''; try{ t=(card.querySelector('#svIss').value||'').trim(); }catch(e){}
    st.issues=t||null; save(); closeCard(true); thanks();
@@ -3620,10 +3618,19 @@ restoreStudent().catch(function(){}).then(function(){if(window.__bootReady)windo
  function render(){
   var wrap=document.createElement('div');
   wrap.id='surveyCard';
-  wrap.style.cssText='position:fixed;left:8px;right:8px;z-index:280;display:block;box-sizing:border-box;pointer-events:none';
+  wrap.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:280;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:rgba(6,21,45,.72)';
   card=document.createElement('div');
-  card.style.cssText='pointer-events:auto;display:block;width:auto;max-width:430px;margin:0 auto;box-sizing:border-box;background:#0D2B56;color:#fff;border-radius:16px;padding:13px 15px;box-shadow:0 10px 26px rgba(7,25,54,.35);font:600 13.5px Cairo,Tahoma,Arial,sans-serif;direction:rtl;border:1px solid #1E3A6B';
-  wrap.appendChild(card); document.body.appendChild(wrap); el=wrap; if(!window.__svPlaceWrap){window.__svPlaceWrap=function(){var w=document.getElementById('surveyCard');if(!w)return;var hdr=document.querySelector('header.top')||document.querySelector('header');var b=64;if(hdr){var cs=getComputedStyle(hdr),r=hdr.getBoundingClientRect();b=(cs.position==='fixed'||cs.position==='sticky')?r.bottom:(r.height||hdr.offsetHeight||64);}w.style.top=Math.max(6,Math.round(b)+8)+'px';};window.addEventListener('resize',window.__svPlaceWrap);window.addEventListener('orientationchange',window.__svPlaceWrap);window.addEventListener('load',window.__svPlaceWrap);try{var hdrEl=document.querySelector('header.top')||document.querySelector('header');if(hdrEl&&window.ResizeObserver){new ResizeObserver(function(){window.__svPlaceWrap()}).observe(hdrEl);}}catch(e){}setTimeout(window.__svPlaceWrap,300);setTimeout(window.__svPlaceWrap,1000);setTimeout(window.__svPlaceWrap,2500);}window.__svPlaceWrap();
+  card.style.cssText='width:100%;max-width:430px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box;background:#0D2B56;color:#fff;border-radius:18px;padding:16px 16px 14px;box-shadow:0 18px 44px rgba(3,12,26,.55);font:600 13.5px Cairo,Tahoma,Arial,sans-serif;direction:rtl;border:1px solid #1E3A6B';
+  wrap.appendChild(card); document.body.appendChild(wrap); el=wrap;
+  try{ document.documentElement.style.overflow='hidden'; document.body.style.overflow='hidden'; }catch(e){}
+  try{
+   var vv=window.visualViewport;
+   if(vv){
+    var fit=function(){ if(!wrap) return; wrap.style.height=Math.round(vv.height)+'px'; wrap.style.top=Math.round(vv.offsetTop)+'px'; wrap.style.bottom='auto'; };
+    fit(); vv.addEventListener('resize',fit); vv.addEventListener('scroll',fit);
+    window.__svFitOff=function(){ try{vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit);}catch(e){} };
+   }
+  }catch(e){}
   step1();
  }
  function blocked(){

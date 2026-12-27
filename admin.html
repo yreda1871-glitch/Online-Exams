@@ -267,6 +267,7 @@ table{min-width:640px}th,td{padding:13px 14px;font-size:13px}th{background:#f2f7
   </aside>
 
   <section class="content">
+   <div class="yearbar" id="yearbar"><span>🎓 اختر الفرقة الدراسية:</span><div class="seg" id="yearSeg"></div></div>
    <div id="surveyPage" class="hidden" style="direction:rtl">
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
      <div><h2 style="margin:0">الاستبيان</h2><div class="muted" style="font-size:12px">إجابات الطلبة على اللينك مقابل التطبيق، ورأيهم في الشرح، وسرعة المنصة، والملاحظات.</div></div>
@@ -277,7 +278,6 @@ table{min-width:640px}th,td{padding:13px 14px;font-size:13px}th{background:#f2f7
      <div id="svList" class="muted" style="padding:8px;font-size:13px">جارٍ التحميل…</div>
     </div>
    </div>
-   <div class="yearbar" id="yearbar"><span>🎓 اختر الفرقة الدراسية:</span><div class="seg" id="yearSeg"></div></div>
    <!-- الرئيسية -->
    <div id="overviewPage">
     <div class="pagehead"><div><h2>نظرة عامة</h2><div class="sub">ملخص سريع لحالة المنصة</div></div><button class="btn light small" onclick="refreshAll()">تحديث ↻</button></div>
@@ -663,13 +663,32 @@ async function loadSurvey(){
   if(stats)stats.innerHTML=svStat('إجمالي الردود',tot)+svStat('اللينك (المتصفح)',web+' ('+pct(web)+')')+svStat('تطبيق أندرويد',app+' ('+pct(app)+')')+svStat('متوسط السرعة',(data.avg_speed!=null?data.avg_speed:'—')+' / 5');
   if(!box)return;
   if(!tot){box.innerHTML='<div class="muted" style="padding:10px;font-size:13px">لا توجد ردود بعد.</div>';return}
-  const th='padding:8px 6px;font-size:11.5px;color:#475569;font-weight:700;text-align:right;border-bottom:2px solid #E2E8F0;white-space:nowrap';
+  const narrow=Math.min(window.innerWidth||9999, box.clientWidth||9999)<560;
+  const fmt=ts=>esc(new Date(ts).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}));
+  const choiceTxt=c=>(c==='app'?'تطبيق أندرويد':(c==='web'?'اللينك (المتصفح)':'—'));
+  if(narrow){
+   box.innerHTML=rows.map(function(r){
+    const badge=function(t,bg,fg){return '<span style="font-size:11px;background:'+bg+';color:'+fg+';border-radius:999px;padding:2px 8px;white-space:nowrap">'+t+'</span>'};
+    const lab=function(t){return '<div class="muted" style="font-size:11px;margin-bottom:2px">'+t+'</div>'};
+    const val=function(t){return '<div style="font-size:12.5px;line-height:1.55;word-break:break-word;overflow-wrap:anywhere;margin-bottom:8px">'+t+'</div>'};
+    return '<div style="background:#fff;border:1px solid #E8EEF5;border-radius:12px;padding:10px 12px;margin-bottom:8px">'
+     +'<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:8px">'
+     +'<span class="muted" style="font-size:11.5px">'+fmt(r.updated_at||r.created_at)+'</span>'
+     +'<span style="display:flex;gap:5px;flex-wrap:wrap">'+badge(choiceTxt(r.choice),'#EAF2FF','#1D4ED8')+badge(r.speed?esc(r.speed)+' / 5':'—','#F1F5F9','#334155')+'</span></div>'
+     +lab('كود الطالب')+val(esc(r.student_code||'—'))
+     +lab('رأيه في الشرح التفاعلي')+val(esc(r.opinion||'—'))
+     +lab('سلبيات المنصة والمشاكل واللي ناقصه')+val(esc(r.issues||'—'))
+     +'</div>';
+   }).join('');
+   return;
+  }
+  const th='padding:8px 6px;font-size:11.5px;color:#475569;font-weight:700;text-align:right;border-bottom:2px solid #E2E8F0;white-space:normal';
   const td='padding:8px 6px;font-size:12px;vertical-align:top;border-bottom:1px solid #EEF2F7;word-break:break-word;overflow-wrap:anywhere';
   box.innerHTML='<table style="width:100%;border-collapse:collapse;table-layout:fixed;direction:rtl">'
-   +'<colgroup><col style="width:74px"><col style="width:56px"><col style="width:46px"><col style="width:42px"><col><col></colgroup>'
+   +'<colgroup><col style="width:20%"><col style="width:13%"><col style="width:13%"><col style="width:9%"><col style="width:22%"><col style="width:23%"></colgroup>'
    +'<thead><tr><th style="'+th+'">التاريخ</th><th style="'+th+'">الكود</th><th style="'+th+'">الأفضل</th><th style="'+th+'">السرعة</th><th style="'+th+'">الشرح التفاعلي</th><th style="'+th+'">سلبيات واقتراحات</th></tr></thead><tbody>'
    +rows.map(r=>'<tr>'
-     +'<td style="'+td+'">'+esc(new Date(r.updated_at||r.created_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}))+'</td>'
+     +'<td style="'+td+'">'+fmt(r.updated_at||r.created_at)+'</td>'
      +'<td style="'+td+'">'+esc(r.student_code||'')+'</td>'
      +'<td style="'+td+'">'+(r.choice==='app'?'تطبيق':(r.choice==='web'?'لينك':'—'))+'</td>'
      +'<td style="'+td+'">'+(r.speed?esc(r.speed)+'/5':'—')+'</td>'

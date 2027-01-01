@@ -155,6 +155,23 @@
   .youname{font-size:18px;font-weight:700;margin:12px 0 18px;color:var(--txt)}
   .ybtn{width:100%;max-width:340px;margin:6px 0;padding:13px;border-radius:14px;border:1px solid var(--line);
     background:var(--panel);color:var(--txt);font-family:inherit;font-size:14.5px;cursor:pointer}
+.vsegs{display:flex;gap:3px;padding:6px 10px}
+.vsegs i{flex:1;height:3px;background:#ffffff40;border-radius:2px;overflow:hidden;display:block}
+.vsegs i.done{background:#ffffffcc}
+.vsegs i b{display:block;height:100%;width:0;background:#fff;border-radius:2px}
+.vb{position:relative}
+.vzone{position:absolute;top:0;bottom:0;width:35%;z-index:3}
+.vzone.next{left:0}
+.vzone.prev{right:0}
+.vreactions{display:flex;gap:8px;justify-content:center;padding:8px 10px;background:#0b141a}
+.vreactions:empty{display:none}
+.vemoji{background:#1f2c34;border:1px solid #ffffff1a;border-radius:999px;font-size:22px;line-height:1;padding:6px 12px;cursor:pointer}
+.vemoji.on{background:#005c4b;border-color:#25d366}
+.vowner{padding:10px 14px;background:#0b141a;color:#e9edef;text-align:center;font-size:13px}
+.vowner.hidden{display:none}
+.vown-t{font-weight:700;margin-bottom:4px}
+.vown-e{font-size:18px;margin-bottom:4px}
+.vown-n{font-size:11.5px;opacity:.7}
 </style>
 </head>
 <body>
@@ -305,21 +322,23 @@
 <!-- status viewer -->
 <div id="viewer" class="viewer hidden">
   <div class="vh">
-    <img id="vwAv" src="4-icon-512.png" alt="">
-    <div style="flex:1">
-      <div id="vwName" style="font-size:15px;font-weight:700"></div>
-      <div id="vwTime" style="font-size:12px;opacity:.75"></div>
-    </div>
-    <button style="background:none;border:0;color:#fff;font-size:22px" onclick="closeViewer()">✕</button>
+   <img id="vwAv" src="4-icon-512.png" alt="">
+   <div style="flex:1"><div id="vwName" style="font-size:15px;font-weight:700"></div><div id="vwTime" style="font-size:12px;opacity:.75"></div></div>
+   <button style="background:none;border:0;color:#fff;font-size:22px" onclick="closeViewer()">✕</button>
   </div>
-  <div class="bar"><i id="vwBar" style="width:0%"></i></div>
-  <div class="vb" id="vwBody"></div>
+  <div class="vsegs" id="vwSegs"></div>
+  <div class="vb" id="vwBody">
+   <div class="vzone prev" onclick="statusPrev()" aria-label="السابق"></div>
+   <div class="vzone next" onclick="nextStatus()" aria-label="التالي"></div>
+  </div>
+  <div class="vreactions" id="vwReact"></div>
+  <div class="vowner hidden" id="vwOwner"></div>
   <div class="vf">
-    <input id="vwReply" placeholder="رد على الحالة…" onkeydown="if(event.key==='Enter')replyStatus()">
-    <button class="mic" onclick="replyStatus()" style="width:40px;height:40px">➤</button>
+   <input id="vwReply" placeholder="رد على الحالة…" onkeydown="if(event.key==='Enter')replyStatus()">
+   <button class="mic" onclick="replyStatus()" style="width:40px;height:40px">➤</button>
   </div>
-</div>
-<script>
+ </div>
+ <script>
 const SB_URL="https://bouihbsnuuxqeityyrgl.supabase.co";
 const SB_KEY="sb_publishable_Ug3xBkJESfI973ZpOeXLFA_wjPoExD-";
 const db=supabase.createClient(SB_URL,SB_KEY);
@@ -784,26 +803,92 @@ async function postStatus(){
     expires_at:new Date(Date.now()+24*3600*1000).toISOString()});
   closeComposer(); await loadStatuses();
 }
+let statusQueue=[];
+const STATUS_EMOJI=["❤️","😂","😮","😢","👍"];
 function openViewer(code){
-  const list=(statuses||[]).filter(s=>String(s.student_code)===String(code));
-  if(!list.length) return;
-  statusIdx=0; pendingStatus=list;
-  showStatus();
+  const all=(statuses||[]);
+  if(!all.length) return;
+  const codes=[]; all.forEach(s=>{ const c=String(s.student_code||""); if(c&&codes.indexOf(c)<0) codes.push(c); });
+  const start=Math.max(0,codes.indexOf(String(code)));
+  const ordered=codes.slice(start).concat(codes.slice(0,start));
+  statusQueue=[];
+  ordered.forEach(c=>{ all.filter(s=>String(s.student_code)===c).slice().reverse().forEach(s=>statusQueue.push(s)); });
+  statusIdx=0;
   $("viewer").classList.remove("hidden");
+  try{ history.pushState({vw:1},""); }catch(e){}
+  showStatus();
+}
+function statusSegs(){
+  const box=$("vwSegs"); if(!box) return;
+  box.innerHTML=statusQueue.map((_,i)=>'<i'+(i<statusIdx?' class="done"':'')+(i===statusIdx?' class="on"':'')+'><b></b></i>').join("");
 }
 function showStatus(){
-  const s=pendingStatus[statusIdx]; if(!s){ closeViewer(); return; }
-  $("vwAv").src=s.avatar_url||"4-icon-512.png";
+  const s=statusQueue[statusIdx];
+  if(!s){ closeViewer(); return; }
+  $("vwAv").src=avatarOf(s.avatar_url,s.full_name,s.student_code);
   $("vwName").textContent=s.full_name||"طالب";
   $("vwTime").textContent=timeOf(s.created_at);
-  $("vwBody").innerHTML=s.image_url?`<img src="${esc(s.image_url)}">`:`<div class="txt">${esc(s.text||"")}</div>`;
-  const bar=$("vwBar"); bar.style.width="0%";
+  const mine=String(s.student_code)===String(me.code);
+  $("vwBody").innerHTML=(s.image_url?`<img loading="lazy" decoding="async" src="${esc(s.image_url)}">`:`<div class="txt">${esc(s.text||"")}</div>`)
+    +'<div class="vzone prev" onclick="statusPrev()"></div><div class="vzone next" onclick="nextStatus()"></div>';
+  statusSegs();
+  const seg=$("vwSegs").querySelector("i.on b");
+  if(seg){ seg.style.transition="none"; seg.style.width="0%"; requestAnimationFrame(()=>{ seg.style.transition="width 6s linear"; seg.style.width="100%"; }); }
   clearInterval(statusTimer);
-  let p=0;
-  statusTimer=setInterval(()=>{ p+=2; bar.style.width=p+"%"; if(p>=100){ clearInterval(statusTimer); nextStatus(); } },100);
+  statusTimer=setInterval(()=>nextStatus(),6000);
+  const nx=statusQueue[statusIdx+1];
+  if(nx&&nx.image_url){ const im=new Image(); im.src=nx.image_url; }
+  if(mine){ showOwnerStats(s); } else { renderReactBar(s); recordView(s); }
 }
-function nextStatus(){ statusIdx++; if(statusIdx>=pendingStatus.length){ closeViewer(); } else showStatus(); }
-function closeViewer(){ clearInterval(statusTimer); $("viewer").classList.add("hidden"); }
+function nextStatus(){
+  clearInterval(statusTimer);
+  statusIdx++;
+  if(statusIdx>=statusQueue.length){ closeViewer(); return; }
+  showStatus();
+}
+function statusPrev(){
+  clearInterval(statusTimer);
+  if(statusIdx<=0) return;
+  statusIdx--;
+  showStatus();
+}
+function closeViewer(){
+  clearInterval(statusTimer);
+  $("viewer").classList.add("hidden");
+  statusQueue=[]; statusIdx=0;
+}
+async function recordView(s){
+  try{ await db.from("status_views").insert({status_id:s.id,viewer_code:me.code}); }catch(e){}
+}
+async function renderReactBar(s){
+  const box=$("vwReact"); if(!box) return;
+  let mine=null;
+  try{ const {data}=await db.from("status_reactions").select("emoji").eq("status_id",s.id).eq("reactor_code",me.code).limit(1); mine=data&&data[0]?data[0].emoji:null; }catch(e){}
+  box.innerHTML=STATUS_EMOJI.map(e=>`<button type="button" class="vemoji${mine===e?" on":""}" onclick="reactStatus('${e}')">${e}</button>`).join("");
+}
+async function reactStatus(emoji){
+  const s=statusQueue[statusIdx]; if(!s) return;
+  try{
+    const {data}=await db.from("status_reactions").select("id,emoji").eq("status_id",s.id).eq("reactor_code",me.code).limit(1);
+    if(data&&data[0]){ await db.from("status_reactions").update({emoji:emoji}).eq("id",data[0].id); }
+    else{ await db.from("status_reactions").insert({status_id:s.id,reactor_code:me.code,emoji:emoji}); }
+  }catch(e){}
+  renderReactBar(s);
+}
+async function showOwnerStats(s){
+  const box=$("vwOwner"); if(!box) return;
+  $("vwReact").innerHTML="";
+  box.classList.remove("hidden");
+  box.innerHTML='<div class="vown-t">بيتحمّل…</div>';
+  let views=[], reacts=[];
+  try{ const r=await db.from("status_views").select("viewer_code,viewed_at").eq("status_id",s.id); views=r.data||[]; }catch(e){}
+  try{ const r=await db.from("status_reactions").select("reactor_code,emoji").eq("status_id",s.id); reacts=r.data||[]; }catch(e){}
+  const counts={}; reacts.forEach(r=>{ counts[r.emoji]=(counts[r.emoji]||0)+1; });
+  const emo=Object.keys(counts).map(k=>`${k} ${counts[k]}`).join("  ")||"مفيش تفاعلات";
+  const names=reacts.slice(0,6).map(r=>esc(String(r.reactor_code))).join("، ");
+  box.innerHTML=`<div class="vown-t">👁 ${views.length} مشاهدة</div><div class="vown-e">${emo}</div>`+(reacts.length?`<div class="vown-n">${names}</div>`:"");
+}
+document.addEventListener("popstate",()=>{ if(!$("viewer").classList.contains("hidden")) closeViewer(); });
 async function replyStatus(){
   const v=$("vwReply").value.trim(); if(!v||!pendingStatus) return;
   const s=pendingStatus[statusIdx];

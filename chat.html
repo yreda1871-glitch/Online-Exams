@@ -806,7 +806,8 @@ async function postStatus(){
 let statusQueue=[];
 const STATUS_EMOJI=["❤️","😂","😮","😢","👍"];
 function openViewer(code){
-  const all=(statuses||[]);
+  const src=(statuses||[]);
+  const all=(String(code)===String(me.code))?src:src.filter(s=>String(s.student_code)!==String(me.code));
   if(!all.length) return;
   const codes=[]; all.forEach(s=>{ const c=String(s.student_code||""); if(c&&codes.indexOf(c)<0) codes.push(c); });
   const start=Math.max(0,codes.indexOf(String(code)));

@@ -876,6 +876,23 @@ async function reactStatus(emoji){
   }catch(e){}
   renderReactBar(s);
 }
+async function resolveNames(codes){
+  const out={};
+  const uniq=[...new Set(codes.filter(Boolean).map(String))];
+  if(!uniq.length) return out;
+  try{
+    const {data}=await db.from("chat_room_members").select("student_code,full_name").in("student_code",uniq);
+    (data||[]).forEach(r=>{ if(r.full_name) out[String(r.student_code)]=r.full_name; });
+  }catch(e){}
+  const missing=uniq.filter(c=>!out[c]);
+  if(missing.length){
+    try{
+      const {data}=await db.from("chat_statuses").select("student_code,full_name").in("student_code",missing).order("created_at",{ascending:false});
+      (data||[]).forEach(r=>{ if(r.full_name&&!out[String(r.student_code)]) out[String(r.student_code)]=r.full_name; });
+    }catch(e){}
+  }
+  return out;
+}
 async function showOwnerStats(s){
   const box=$("vwOwner"); if(!box) return;
   $("vwReact").innerHTML="";
@@ -884,10 +901,15 @@ async function showOwnerStats(s){
   let views=[], reacts=[];
   try{ const r=await db.from("status_views").select("viewer_code,viewed_at").eq("status_id",s.id); views=r.data||[]; }catch(e){}
   try{ const r=await db.from("status_reactions").select("reactor_code,emoji").eq("status_id",s.id); reacts=r.data||[]; }catch(e){}
+  const nm=await resolveNames(views.map(v=>v.viewer_code).concat(reacts.map(r=>r.reactor_code)));
+  const nameOf=c=>nm[String(c)]||String(c);
   const counts={}; reacts.forEach(r=>{ counts[r.emoji]=(counts[r.emoji]||0)+1; });
   const emo=Object.keys(counts).map(k=>`${k} ${counts[k]}`).join("  ")||"مفيش تفاعلات";
-  const names=reacts.slice(0,6).map(r=>esc(String(r.reactor_code))).join("، ");
-  box.innerHTML=`<div class="vown-t">👁 ${views.length} مشاهدة</div><div class="vown-e">${emo}</div>`+(reacts.length?`<div class="vown-n">${names}</div>`:"");
+  const rnames=reacts.slice(0,6).map(r=>esc(nameOf(r.reactor_code))).join("، ");
+  const vnames=views.slice(0,6).map(v=>esc(nameOf(v.viewer_code))).join("، ");
+  box.innerHTML=`<div class="vown-t">👁 ${views.length} مشاهدة</div><div class="vown-e">${emo}</div>`
+    +(rnames?`<div class="vown-n">تفاعلوا: ${rnames}</div>`:"")
+    +(vnames?`<div class="vown-n">شاهدوا: ${vnames}</div>`:"");
 }
 document.addEventListener("popstate",()=>{ if(!$("viewer").classList.contains("hidden")) closeViewer(); });
 async function replyStatus(){
